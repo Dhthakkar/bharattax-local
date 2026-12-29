@@ -1,66 +1,60 @@
-# BharatTax Local (`bharattax-local`)
+# BharatTax Local v2 (`bharattax-local`)
 
-**100% Local-First Indian Income Tax Engine, Browser Web App & Cross-Platform AI Skill (AY 2026-27 & AY 2025-26).**
+**100% Local-First Indian Income Tax Platform, Deterministic Engine & Cross-Platform AI Skill (AY 2026-27 & AY 2025-26).**
 
-Zero servers. Zero cloud uploads. Zero tracking. Every calculation, AIS/Broker CSV parse, Schedule FA/Form 67 DTAA check, 12-point Big-4 return audit, and ITD ITR-1/2/3 JSON export runs locally in your browser or local Python CLI.
+- **Web App (Zero Servers, Browser-Native):** [`web/index.html`](web/index.html)
+- **Cross-Platform AI Skill (`india-tax-copilot`):** [`skills/india-tax-copilot/SKILL.md`](skills/india-tax-copilot/SKILL.md) (works in Claude, ChatGPT, Gemini & Grok)
+- **Deterministic Python Engine:** [`engine/tax_engine.py`](engine/tax_engine.py) & [`engine/test_tax_engine.py`](engine/test_tax_engine.py)
 
-## Why BharatTax Local?
+---
 
-- **Privacy by Architecture**: Your Form 16, AIS JSON, broker tax P&L, foreign brokerage statements, and bank details never touch an external server.
-- **Deterministic Tax Engine (Python + JS Parity)**: Exact Finance Act 2025 (AY 2026-27) and Finance Act 2024 (AY 2025-26) slabs, Section 87A rebate + marginal relief (₹0 tax up to ₹12.75L salaried in AY 2026-27), post-23 Jul 2024 Capital Gains (20% 111A, 12.5% 112A > ₹1.25L, 12.5% 112), surcharge caps & marginal relief, Section 234A/B/C interest with Rule 119A ₹100 floor, and Section 90/91 DTAA Foreign Tax Credit.
-- **Built for Real Indian Taxpayers**:
-  - Salaried & IT/Tech employees (`ITR-1` / `ITR-2`)
-  - Active Intraday, F&O & MTF traders (`ITR-3`, Section 44AB ₹10 Cr digital turnover check, Schedule CFL 4-year speculative loss isolation, Form 10-IEA gate)
-  - Cross-border ROR/NRI taxpayers (`Schedule FA` A1/A2/A3, `Schedule FSI/TR`, `Form 67` DTAA)
-- **Cross-Platform AI Skill (`india-tax-copilot`)**: Drop `skills/india-tax-copilot/` into Claude, ChatGPT, Gemini, or Grok to turn any frontier AI into a rigorous, permission-gated Indian tax copilot.
+## Why BharatTax Local v2 Beats Cloud Filing Portals
 
-## Repository Structure
+| Capability | BharatTax Local v2 | Cloud Filing Portals (e.g. ClearTax) |
+| :--- | :--- | :--- |
+| **Data Privacy** | **100% Local RAM-Only** (0 bytes uploaded) | Uploads Form 16, AIS & PAN to cloud servers |
+| **Pricing (ITR-1/2/3/4 + FA)** | **₹0 Free & Open Source (MIT)** | ₹1,500 – ₹7,000+ for CG / F&O / Foreign plans |
+| **Client-Side Document Parsing** | Form 16 PDF (PDF.js), ITD AIS JSON, Broker CSV | Server-side parsing |
+| **Minimal Inputs** | Progressive module toggles (only what applies) | Multi-page upsell funnels |
+| **AI Copilot Skill** | Built-in [`india-tax-copilot`](skills/india-tax-copilot/) skill | None |
+| **ITD Portal Password** | Never requested (exports ITD JSON locally) | Often requests credentials or ERI access |
 
-```text
-bharattax-local/
-├── web/
-│   └── index.html                     # Single-file local-first browser app (GitHub Pages ready)
-├── engine/
-│   ├── tax_engine.py                  # Deterministic Python 3 tax engine (zero dependencies)
-│   └── test_tax_engine.py             # Automated unit test suite
-├── skills/
-│   └── india-tax-copilot/             # Cross-platform AI Skill (Claude / ChatGPT / Gemini / Grok)
-│       ├── SKILL.md
-│       ├── references/
-│       │   ├── tax-rules-ay2026-27.md
-│       │   ├── audit-checklist.md
-│       │   └── portal-filing-playbook.md
-│       └── scripts/
-│           └── verify_tax_return.py
-├── .github/
-│   └── workflows/
-│       └── deploy-pages.yml           # Auto-deploy web/index.html to GitHub Pages
-├── SECURITY.md
-├── LICENSE                            # MIT License
-└── README.md
-```
+---
 
-## Quick Start
+## Where Is the AI Skill? (`skills/india-tax-copilot/`)
 
-### 1. Run the Browser Web App Locally (Zero Install)
+Everything for the cross-platform AI tax copilot lives inside [`skills/india-tax-copilot/`](skills/india-tax-copilot/):
 
-Open `web/index.html` directly in Chrome, Safari, Edge, or Firefox. Disconnect from Wi-Fi after loading if you want an air-gapped session.
+- [`skills/india-tax-copilot/SKILL.md`](skills/india-tax-copilot/SKILL.md) — Core 5-stage workflow (permission-gated intake, ITR form & regime selection, deterministic verification, 12-point audit, portal e-filing)
+- [`skills/india-tax-copilot/references/tax-rules-ay2026-27.md`](skills/india-tax-copilot/references/tax-rules-ay2026-27.md) — Finance Act 2025 & 2024 slabs, 87A marginal relief, post-23 Jul 2024 CG rates, surcharge caps, 234A/B/C
+- [`skills/india-tax-copilot/references/audit-checklist.md`](skills/india-tax-copilot/references/audit-checklist.md) — 12-point Big-4 / CA pre-filing audit
+- [`skills/india-tax-copilot/references/portal-filing-playbook.md`](skills/india-tax-copilot/references/portal-filing-playbook.md) — Form 67, Form 10-IEA, Challan 280, JSON upload & e-Verification guide
+- [`skills/india-tax-copilot/scripts/verify_tax_return.py`](skills/india-tax-copilot/scripts/verify_tax_return.py) — Standalone Python 3 verification engine (zero dependencies)
 
-### 2. Run the Python Deterministic Engine & Test Suite
+### Quick Setup for Any AI Platform
 
-```bash
-python3 engine/test_tax_engine.py
-```
+- **Gemini / Claude:** Import the `skills/india-tax-copilot/` folder directly as a skill.
+- **ChatGPT / Grok:** Upload `SKILL.md` and `references/*.md` into a Custom GPT or Project Knowledge base.
 
-### 3. Use the `india-tax-copilot` AI Skill
+---
 
-- **Claude / Gemini / Agentic IDEs**: Load `skills/india-tax-copilot/` as a skill folder.
-- **ChatGPT / Grok**: Upload `skills/india-tax-copilot/SKILL.md`, `references/*.md`, and `scripts/verify_tax_return.py` into a Custom GPT / Project Knowledge base.
+## Supported Indian Taxpayer Scenarios
 
-### 4. Deploy Your Own Free GitHub Pages Site
+1. **Salaried & IT/Tech Employees (`ITR-1` / `ITR-2`)**: AY 2026-27 ₹0 tax up to ₹12.75L (₹75k Std Ded + 87A rebate + marginal relief), Employer NPS 80CCD(2), HRA/80C/80D comparison.
+2. **Freelancers, Consultants & Gig Workers (`ITR-4` Sugam)**: Section 44ADA (50% professional presumptive) & Section 44AD (6% digital turnover presumptive).
+3. **Active Stock, Intraday & F&O Traders (`ITR-3`)**: Speculative intraday loss isolation (4-year CFL), non-speculative F&O loss rules (never offsets Salary), Section 44AB ₹10 Cr digital turnover check, Form 10-IEA gate.
+4. **Cross-Border ROR / RNOR / NRI (`ITR-2` / `ITR-3` + `Form 67`)**: Schedule FA Tables A1/A2/A3 (Calendar Year Jan–Dec, real ZIP & Peak >= Closing validation) and Form 67 DTAA Foreign Tax Credit u/s 90/91.
 
-Push this repository to GitHub and enable **Settings -> Pages -> Source: GitHub Actions**. The included `.github/workflows/deploy-pages.yml` automatically publishes `web/index.html`.
+---
 
-## Disclaimer
+## Run Locally (Zero Install)
 
-BharatTax Local is an open-source educational and tax-preparation utility. Always cross-verify your generated ITR JSON against the official Income Tax Department Offline Utility and consult a qualified Chartered Accountant for complex scrutiny, transfer pricing, or Section 44AB tax audit filings.
+- **Web App:** Open [`web/index.html`](web/index.html) directly in any browser (or enable GitHub Pages -> Source: GitHub Actions).
+- **Python Test Suite:**
+  ```bash
+  python3 engine/test_tax_engine.py
+  ```
+
+## License
+
+MIT License — see [`LICENSE`](LICENSE) and [`SECURITY.md`](SECURITY.md).

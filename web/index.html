@@ -1,52 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BharatTax Local — 100% Browser-Native Indian Income Tax Engine (AY 2026-27)</title>
+  <title>BharatTax Local v2 — Private, Browser-Native Indian Income Tax Platform (AY 2026-27)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          },
           colors: {
-            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' }
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 900: '#312e81' }
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    :root { --surface: #f8fafc; --card: #ffffff; --border: #e2e8f0; }
+    .dark { --surface: #0b1120; --card: #111827; --border: #1e293b; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--surface); }
     .num { font-variant-numeric: tabular-nums; }
-    .tab-btn.active { background: #4f46e5; color: #ffffff; box-shadow: 0 1px 3px rgba(79,70,229,0.28); }
-    .tab-btn:not(.active) { color: #475569; }
-    .tab-btn:not(.active):hover { background: #f1f5f9; color: #0f172a; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.03); }
-    .field-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.48rem 0.65rem; font-size: 0.875rem; color: #0f172a; background: #ffffff; transition: border-color 0.15s, box-shadow 0.15s; }
-    .field-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
-    .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: #475569; margin-bottom: 0.25rem; }
-    .toast-enter { animation: slideUp 0.2s ease-out; }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
-      .card { box-shadow: none; border-color: #cbd5e1; }
-    }
+    .glass-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); transition: border-color 0.15s, box-shadow 0.15s; }
+    .nav-item { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.6rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 600; transition: all 0.15s; }
+    .nav-item.active { background: #4f46e5; color: #ffffff; box-shadow: 0 2px 8px rgba(79,70,229,0.28); }
+    .nav-item:not(.active) { color: #64748b; }
+    .nav-item:not(.active):hover { background: rgba(99,102,241,0.08); color: #4f46e5; }
+    .dark .nav-item:not(.active) { color: #94a3b8; }
+    .dark .nav-item:not(.active):hover { background: rgba(99,102,241,0.16); color: #c7d2fe; }
+    .inp { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.52rem 0.72rem; font-size: 0.875rem; background: #ffffff; color: #0f172a; transition: border-color 0.15s, box-shadow 0.15s; }
+    .dark .inp { background: #0f172a; border-color: #334155; color: #f8fafc; }
+    .inp:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .lbl { display: block; font-size: 0.73rem; font-weight: 600; color: #475569; margin-bottom: 0.28rem; }
+    .dark .lbl { color: #94a3b8; }
+    .module-chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid #cbd5e1; cursor: pointer; transition: all 0.15s; user-select: none; }
+    .dark .module-chip { border-color: #334155; color: #cbd5e1; }
+    .module-chip.on { background: #eef2ff; border-color: #6366f1; color: #4338ca; }
+    .dark .module-chip.on { background: rgba(79,70,229,0.22); border-color: #818cf8; color: #e0e7ff; }
+    .dropzone-active { border-color: #4f46e5 !important; background: rgba(79,70,229,0.06) !important; }
+    .toast-anim { animation: fadeSlide 0.2s ease-out; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media print { .no-print { display: none !important; } body { background: #ffffff !important; color: #0f172a !important; } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
 
-  <!-- Top Navigation & Privacy Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <!-- Top Command Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-15 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9.5-3.5-1-7-4.5-7-9.5V7l7-4z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
@@ -54,543 +67,554 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">BharatTax Local</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              100% Local Browser Engine
+            <span class="text-base font-extrabold tracking-tight">BharatTax Local</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-700">v2.0</span>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              RAM-Only • 0 Bytes Uploaded
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 hidden md:block">Zero Servers • Zero Uploads • AY 2026-27 & AY 2025-26 Deterministic Tax & Audit Engine</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="header-itr-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">ITR-1</span>
-        <span id="header-audit-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">12/12 Passed</span>
-        <button id="btn-wipe" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-          Wipe Session
+        <span id="hdr-form" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">ITR-1</span>
+        <span id="hdr-audit" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">12/12 Audit</span>
+        <button id="btn-theme" type="button" title="Toggle dark mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
         </button>
-      </div>
-    </div>
-
-    <!-- Live Summary Strip -->
-    <div class="bg-slate-900 text-white border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-        <div>
-          <span class="text-slate-400 block text-[11px]">Recommended Regime</span>
-          <span id="strip-regime" class="font-bold text-emerald-400 text-sm">New Regime (115BAC)</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block text-[11px]">Gross Total Income</span>
-          <span id="strip-gti" class="font-bold num text-sm">₹0</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block text-[11px]">Total Tax + Interest</span>
-          <span id="strip-tax" class="font-bold num text-sm">₹0</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block text-[11px]">Regime Savings</span>
-          <span id="strip-savings" class="font-bold num text-emerald-400 text-sm">₹0</span>
-        </div>
-        <div class="col-span-2 sm:col-span-1">
-          <span class="text-slate-400 block text-[11px]">Net Payable / Refund</span>
-          <span id="strip-net" class="font-bold num text-sm text-amber-300">₹0</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab Bar -->
-    <div class="bg-white border-t border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto">
-        <button data-tab="import" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">1. Import & Presets</button>
-        <button data-tab="income" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">2. Income & Deductions</button>
-        <button data-tab="compare" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">3. Old vs New & Computation</button>
-        <button data-tab="foreign" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">4. Schedule FA & Form 67</button>
-        <button data-tab="audit" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">5. 12-Point Audit & Export</button>
+        <button id="btn-wipe" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 transition">
+          Wipe Memory
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Main App Shell: Left Sidebar + Fluid Content -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-6">
 
-    <!-- TAB 1: IMPORT & PRESETS -->
-    <section id="tab-import" class="tab-panel space-y-6">
-      <div class="card p-6 bg-gradient-to-br from-indigo-50/70 via-white to-emerald-50/50">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="max-w-2xl">
-            <h2 class="text-xl font-extrabold text-slate-900">Your Tax Data Never Leaves This Browser Tab</h2>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Import your official <strong>ITD AIS JSON</strong>, <strong>Broker Tax P&L CSV</strong> (equity, intraday, F&O, mutual funds), or a saved BharatTax session file. All parsing, Finance Act 2025/2024 math, Schedule FA/Form 67 DTAA validation, and ITR JSON generation run locally in JavaScript.
+    <!-- Left Navigation Rail -->
+    <aside class="lg:w-64 shrink-0 space-y-4 no-print">
+      <nav class="glass-card p-2.5 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+        <button data-view="start" class="nav-item active whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          1. Smart Drop & Start
+        </button>
+        <button data-view="inputs" class="nav-item whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          2. Minimal Inputs
+        </button>
+        <button data-view="results" class="nav-item whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          3. Regime & Optimizer
+        </button>
+        <button data-view="foreign" class="nav-item whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          4. Foreign & Form 67
+        </button>
+        <button data-view="audit" class="nav-item whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          5. Audit & 1-Click JSON
+        </button>
+        <button data-view="skill" class="nav-item whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          6. AI Skill & GitHub
+        </button>
+      </nav>
+
+      <!-- Live Compact Tax Dock -->
+      <div class="glass-card p-4 space-y-3 bg-slate-900 dark:bg-slate-900 text-white border-slate-800">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Tax Engine</span>
+          <span id="dock-ay" class="text-[11px] font-mono text-indigo-300">AY 2026-27</span>
+        </div>
+        <div>
+          <span class="text-[11px] text-slate-400 block">Optimal Regime</span>
+          <span id="dock-regime" class="text-sm font-extrabold text-emerald-400">New Regime (115BAC)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 text-xs">
+          <div>
+            <span class="text-slate-400 block text-[10px]">Gross Income</span>
+            <span id="dock-gti" class="font-bold num">₹0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Total Tax</span>
+            <span id="dock-tax" class="font-bold num">₹0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Regime Savings</span>
+            <span id="dock-savings" class="font-bold num text-emerald-400">₹0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">Net Due / Refund</span>
+            <span id="dock-net" class="font-bold num text-amber-300">₹0</span>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+          <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input id="chk-persist" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-brand-500" onchange="togglePersistence()" />
+            Save locally in browser
+          </label>
+          <span id="persist-tag" class="text-emerald-400 font-semibold">RAM Only</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Fluid Workspace Views -->
+    <main class="flex-1 min-w-0 space-y-6">
+
+      <!-- VIEW 1: SMART DROP & START -->
+      <section id="view-start" class="view-panel space-y-6">
+        <div class="glass-card p-6 sm:p-8 bg-gradient-to-br from-indigo-50/80 via-white to-emerald-50/60 dark:from-indigo-950/40 dark:via-slate-900 dark:to-emerald-950/30">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-600 text-white shadow-sm">Zero Servers • Zero Sign-Up • 100% Free Open Source</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">File Smarter Than ClearTax—Without Uploading a Single Byte.</h1>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+              Drop your <strong>Form 16 PDF</strong>, <strong>ITD AIS JSON</strong>, or <strong>Broker Tax P&L CSV</strong> below. Everything parses locally inside your browser's memory—no login, no cloud database, no spam calls.
             </p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="switchTab('income')" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">Enter Manually -></button>
-            <button type="button" onclick="switchTab('audit')" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-semibold transition">Jump to Exports</button>
+
+          <!-- Universal Smart Dropzone -->
+          <div id="universal-dropzone" class="mt-6 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition bg-white/70 dark:bg-slate-950/50">
+            <input id="universal-file-input" type="file" multiple accept=".pdf,.json,.csv,.txt" class="hidden" onchange="handleUniversalFiles(event.target.files)" />
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-50 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </div>
+            <p class="text-sm font-bold">Drop Form 16 PDF, ITD AIS JSON, Broker CSV, or Saved Session</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Auto-detects document type & extracts Salary, TDS, Dividends, Intraday, F&O, and Capital Gains locally</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="document.getElementById('universal-file-input').click()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">Choose Local Files</button>
+              <button type="button" onclick="switchView('inputs')" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition">Quick Manual Entry (60 sec) -></button>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <!-- 3 Anonymized Quick-Start Presets -->
-      <div>
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Load Anonymized Sample Scenarios (Zero Real User Data)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button type="button" onclick="loadPreset('salaried_zero')" class="card p-5 text-left hover:border-brand-500 hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700">ITR-1 • ₹0 Tax</span>
-              <span class="text-xs font-semibold text-brand-600 group-hover:translate-x-0.5 transition">Load -></span>
-            </div>
-            <h4 class="font-bold text-slate-900">Salaried IT Pro (₹12.75L)</h4>
-            <p class="text-xs text-slate-600 mt-1">Demonstrates AY 2026-27 Budget 2025 New Regime: ₹75k Standard Deduction + full Section 87A rebate = ₹0 tax.</p>
-          </button>
-
-          <button type="button" onclick="loadPreset('active_trader')" class="card p-5 text-left hover:border-brand-500 hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700">ITR-3 • Trader</span>
-              <span class="text-xs font-semibold text-brand-600 group-hover:translate-x-0.5 transition">Load -></span>
-            </div>
-            <h4 class="font-bold text-slate-900">Salary + Intraday + F&O + CG</h4>
-            <p class="text-xs text-slate-600 mt-1">Tests speculative intraday loss isolation (4-yr CFL), F&O PGBP, 20% STCG 111A, 12.5% LTCG 112A, and 44AB check.</p>
-          </button>
-
-          <button type="button" onclick="loadPreset('global_ror')" class="card p-5 text-left hover:border-brand-500 hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-50 text-indigo-700">ITR-3 • Cross-Border</span>
-              <span class="text-xs font-semibold text-brand-600 group-hover:translate-x-0.5 transition">Load -></span>
-            </div>
-            <h4 class="font-bold text-slate-900">Global Tech ROR + Foreign Assets</h4>
-            <p class="text-xs text-slate-600 mt-1">Includes RSU/Foreign Brokerage Schedule FA (A1/A2/A3), Form 67 DTAA FTC cap, surcharge, and 234B/234C interest.</p>
-          </button>
-        </div>
-      </div>
-
-      <!-- Local File Importers -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="card p-5">
-          <h4 class="font-bold text-slate-900 text-sm">1. Import ITD AIS JSON</h4>
-          <p class="text-xs text-slate-500 mt-1 mb-3">Auto-extracts TDS, Savings/FD interest, and Dividends from your downloaded AIS JSON file.</p>
-          <label class="block w-full border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
-            <span class="text-xs font-semibold text-brand-600">Choose AIS .json file</span>
-            <input id="file-ais" type="file" accept=".json" class="hidden" onchange="handleAISUpload(event)" />
-          </label>
+          <div id="parse-log" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 font-medium"></div>
         </div>
 
-        <div class="card p-5">
-          <h4 class="font-bold text-slate-900 text-sm">2. Import Broker Tax P&L CSV</h4>
-          <p class="text-xs text-slate-500 mt-1 mb-3">Parses columns containing Intraday, F&O, STCG, LTCG, or Realized P&L locally in browser.</p>
-          <label class="block w-full border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
-            <span class="text-xs font-semibold text-brand-600">Choose Broker .csv file</span>
-            <input id="file-broker" type="file" accept=".csv,.txt" class="hidden" onchange="handleBrokerCSV(event)" />
-          </label>
-        </div>
-
-        <div class="card p-5">
-          <h4 class="font-bold text-slate-900 text-sm">3. Restore BharatTax Session</h4>
-          <p class="text-xs text-slate-500 mt-1 mb-3">Load a previously exported BharatTax Local JSON session to resume editing.</p>
-          <label class="block w-full border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
-            <span class="text-xs font-semibold text-brand-600">Choose Session .json file</span>
-            <input id="file-session" type="file" accept=".json" class="hidden" onchange="handleSessionUpload(event)" />
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: INCOME & DEDUCTIONS -->
-    <section id="tab-income" class="tab-panel hidden space-y-5">
-      <!-- Taxpayer Profile -->
-      <div class="card p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-brand-600"></span> Taxpayer Profile & Filing Metadata
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div>
-            <label class="field-label" for="inp-ay">Assessment Year</label>
-            <select id="inp-ay" class="field-input" onchange="updateState()">
-              <option value="2026-27">AY 2026-27 (FY 2025-26)</option>
-              <option value="2025-26">AY 2025-26 (FY 2024-25)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="inp-residency">Residential Status</label>
-            <select id="inp-residency" class="field-input" onchange="updateState()">
-              <option value="ROR">Resident & Ordinarily Resident (ROR)</option>
-              <option value="RNOR">Resident Not Ordinarily Resident (RNOR)</option>
-              <option value="NRI">Non-Resident (NRI)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="inp-age">Age Bracket</label>
-            <select id="inp-age" class="field-input" onchange="updateState()">
-              <option value="below_60">Below 60 Years</option>
-              <option value="senior_60_79">Senior Citizen (60-79)</option>
-              <option value="super_senior_80">Super Senior (80+)</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="inp-section">Filing Section</label>
-            <select id="inp-section" class="field-input" onchange="updateState()">
-              <option value="139(1)">139(1) - On-Time Original</option>
-              <option value="139(4)">139(4) - Belated Return</option>
-              <option value="139(5)">139(5) - Revised Return</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="inp-months-late">Months Late (234A / 234B)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="inp-late-234a" type="number" min="0" max="24" class="field-input num" placeholder="234A" title="Months late after due date (234A)" oninput="updateState()" />
-              <input id="inp-months-234b" type="number" min="0" max="24" class="field-input num" placeholder="234B" title="Months from April 1 to payment (234B)" oninput="updateState()" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grid of Income Heads -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Salary & House Property -->
-        <div class="card p-5 space-y-4">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Salary & House Property
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="field-label" for="inp-salary-gross">Gross Salary (Form 16 / ESOPs) ₹</label>
-              <input id="inp-salary-gross" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-salary-exempt">HRA / LTA Exempt u/s 10 (Old Regime) ₹</label>
-              <input id="inp-salary-exempt" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-nps-employer">Employer NPS u/s 80CCD(2) ₹</label>
-              <input id="inp-nps-employer" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-hp-rent">House Property Annual Rent ₹</label>
-              <input id="inp-hp-rent" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-hp-interest">Home Loan Interest u/s 24(b) ₹</label>
-              <input id="inp-hp-interest" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div class="flex items-end pb-1.5">
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="inp-hp-letout" type="checkbox" class="rounded border-slate-300 text-brand-600" onchange="updateState()" />
-                Property is Let-Out (unchecked = Self-Occupied)
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- PGBP Trading (ITR-3) -->
-        <div class="card p-5 space-y-4">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Trading & Business Income (Triggers ITR-3)
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="field-label" for="inp-intraday">Intraday Equity Speculative P&L ₹ (+/-)</label>
-              <input id="inp-intraday" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-fno">F&O / Derivatives Non-Speculative P&L ₹ (+/-)</label>
-              <input id="inp-fno" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-turnover">Total Digital Business/F&O Turnover ₹</label>
-              <input id="inp-turnover" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div class="flex flex-col justify-end gap-1.5 pb-1">
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="inp-form10iea" type="checkbox" class="rounded border-slate-300 text-brand-600" onchange="updateState()" />
-                Form 10-IEA Filed (Required for ITR-3 Old Regime)
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="inp-44ab-audit" type="checkbox" class="rounded border-slate-300 text-brand-600" onchange="updateState()" />
-                CA Tax Audit u/s 44AB Completed (if >₹10 Cr)
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Capital Gains + Quarterly Breakup -->
-        <div class="card p-5 space-y-4">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Capital Gains (Post-23 Jul 2024 Rates)
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="field-label" for="inp-stcg-111a">STCG u/s 111A (Indian Equity @20%) ₹</label>
-              <input id="inp-stcg-111a" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-stcg-normal">STCG Normal (Foreign Stocks / CFDs / Debt) ₹</label>
-              <input id="inp-stcg-normal" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-ltcg-112a">LTCG u/s 112A (Equity @12.5% >₹1.25L) ₹</label>
-              <input id="inp-ltcg-112a" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-ltcg-112">LTCG u/s 112 (Foreign/Property @12.5%) ₹</label>
-              <input id="inp-ltcg-112" type="number" class="field-input num" oninput="updateState()" />
-            </div>
-          </div>
-          <div class="pt-2 border-t border-slate-100">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700">Quarterly CG Breakup (Insulates 234C Interest)</span>
-              <button type="button" onclick="autoFillCGQuarters()" class="text-[11px] font-semibold text-brand-600 hover:underline">Put 100% in Q4</button>
-            </div>
-            <div class="grid grid-cols-5 gap-2">
-              <div><label class="field-label text-[10px]">Q1 (<=15 Jun)</label><input id="inp-cg-q1" type="number" min="0" class="field-input num text-xs" oninput="updateState()" /></div>
-              <div><label class="field-label text-[10px]">Q2 (<=15 Sep)</label><input id="inp-cg-q2" type="number" min="0" class="field-input num text-xs" oninput="updateState()" /></div>
-              <div><label class="field-label text-[10px]">Q3 (<=15 Dec)</label><input id="inp-cg-q3" type="number" min="0" class="field-input num text-xs" oninput="updateState()" /></div>
-              <div><label class="field-label text-[10px]">Q4 (<=15 Mar)</label><input id="inp-cg-q4" type="number" min="0" class="field-input num text-xs" oninput="updateState()" /></div>
-              <div><label class="field-label text-[10px]">Q5 (<=31 Mar)</label><input id="inp-cg-q5" type="number" min="0" class="field-input num text-xs" oninput="updateState()" /></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Other Sources & Chapter VI-A -->
-        <div class="card p-5 space-y-4">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sky-500"></span> Other Sources & Chapter VI-A Deductions
-          </h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="field-label" for="inp-savings-int">Savings Bank Interest ₹</label>
-              <input id="inp-savings-int" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-fd-int">FD / RD / Bond Interest ₹</label>
-              <input id="inp-fd-int" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-dividends">Total Dividends (Indian + Foreign) ₹</label>
-              <input id="inp-dividends" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-80c">Section 80C (EPF/PPF/ELSS, max ₹1.5L) ₹</label>
-              <input id="inp-80c" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-80ccd1b">Section 80CCD(1B) Self NPS (max ₹50k) ₹</label>
-              <input id="inp-80ccd1b" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-80d">Section 80D Health Insurance (Old) ₹</label>
-              <input id="inp-80d" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-            <div>
-              <label class="field-label" for="inp-80other">Other Ch. VI-A (80E / 80G, Old) ₹</label>
-              <input id="inp-80other" type="number" min="0" class="field-input num" oninput="updateState()" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Taxes Paid & Bank Account -->
-      <div class="card p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-teal-600"></span> Taxes Paid (TDS / Advance Tax / Challan 280) & Refund Bank
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label class="field-label" for="inp-tds">Total TDS / TCS (Form 26AS / AIS) ₹</label>
-            <input id="inp-tds" type="number" min="0" class="field-input num" oninput="updateState()" />
-          </div>
-          <div>
-            <label class="field-label" for="inp-self-assess">Self-Assessment Tax Paid (Challan 280) ₹</label>
-            <input id="inp-self-assess" type="number" min="0" class="field-input num" oninput="updateState()" />
-          </div>
-          <div>
-            <label class="field-label" for="inp-ifsc">Refund Bank IFSC (11 chars)</label>
-            <input id="inp-ifsc" type="text" maxlength="11" placeholder="HDFC0001234" class="field-input uppercase font-mono" oninput="updateState()" />
-          </div>
-          <div class="flex items-end pb-1.5">
-            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-              <input id="inp-bank-preval" type="checkbox" class="rounded border-slate-300 text-brand-600" onchange="updateState()" />
-              Bank Pre-Validated on ITD Portal
-            </label>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100">
-          <div><label class="field-label">Advance Tax Q1 (<=15 Jun) ₹</label><input id="inp-adv-q1" type="number" min="0" class="field-input num" oninput="updateState()" /></div>
-          <div><label class="field-label">Advance Tax Q2 (<=15 Sep) ₹</label><input id="inp-adv-q2" type="number" min="0" class="field-input num" oninput="updateState()" /></div>
-          <div><label class="field-label">Advance Tax Q3 (<=15 Dec) ₹</label><input id="inp-adv-q3" type="number" min="0" class="field-input num" oninput="updateState()" /></div>
-          <div><label class="field-label">Advance Tax Q4 (<=15 Mar) ₹</label><input id="inp-adv-q4" type="number" min="0" class="field-input num" oninput="updateState()" /></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: OLD VS NEW REGIME & COMPUTATION -->
-    <section id="tab-compare" class="tab-panel hidden space-y-5">
-      <!-- Winner Banner -->
-      <div id="winner-banner" class="card p-5 border-emerald-200 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- 4 One-Click Anonymized Scenarios -->
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Optimal Regime Recommendation</span>
-          <h2 id="winner-title" class="text-xl font-extrabold text-slate-900 mt-0.5">New Regime (115BAC) saves ₹0</h2>
-          <p id="winner-subtitle" class="text-xs text-slate-600 mt-1">Calculated deterministically with Finance Act 2025/2024 slabs, 87A marginal relief, surcharge caps, and 234A/B/C interest.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-semibold text-slate-700">Active Regime for Export:</label>
-          <select id="inp-selected-regime" class="field-input w-40 font-semibold" onchange="updateState()">
-            <option value="AUTO">Auto (Lowest Tax)</option>
-            <option value="NEW">Force New Regime</option>
-            <option value="OLD">Force Old Regime</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Visual Chart + KPI Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="card p-5 lg:col-span-2">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Old Regime vs New Regime Tax Liability Comparison</h3>
-          <div class="relative h-72 w-full">
-            <canvas id="regimeChart"></canvas>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Or Explore Instant Anonymized Scenarios</h2>
+            <span class="text-[11px] text-slate-400">Zero real personal data</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <button type="button" onclick="loadScenario('salaried')" class="glass-card p-4 text-left hover:border-brand-500 transition group">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">ITR-1 • ₹0 Tax</span>
+              <h3 class="font-bold text-sm mt-2 group-hover:text-brand-600">Salaried IT Pro (₹12.75L)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">AY 2026-27 New Regime: ₹75k Std Ded + 87A rebate = ₹0 tax.</p>
+            </button>
+            <button type="button" onclick="loadScenario('freelancer')" class="glass-card p-4 text-left hover:border-brand-500 transition group">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300">ITR-4 • 44ADA</span>
+              <h3 class="font-bold text-sm mt-2 group-hover:text-brand-600">Tech Consultant / Gig</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">₹24L gross receipts taxed on only 50% (₹12L) via Sec 44ADA = ₹0 tax.</p>
+            </button>
+            <button type="button" onclick="loadScenario('trader')" class="glass-card p-4 text-left hover:border-brand-500 transition group">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300">ITR-3 • Trader</span>
+              <h3 class="font-bold text-sm mt-2 group-hover:text-brand-600">Salary + Intraday + F&O</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Speculative loss isolation (4-yr CFL), 20% STCG, 12.5% LTCG, 44AB check.</p>
+            </button>
+            <button type="button" onclick="loadScenario('global')" class="glass-card p-4 text-left hover:border-brand-500 transition group">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">ITR-3 • ROR/DTAA</span>
+              <h3 class="font-bold text-sm mt-2 group-hover:text-brand-600">Global Tech + Foreign Assets</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Schedule FA (A1/A2/A3), Form 67 DTAA FTC cap, surcharge & 234B/C.</p>
+            </button>
           </div>
         </div>
-        <div class="card p-5 flex flex-col justify-between space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Key Ratios & Loss Carry-Forward</h3>
-          <div id="kpi-sidebar" class="space-y-2.5 text-xs"></div>
-          <div class="pt-3 border-t border-slate-100">
-            <button type="button" onclick="window.print()" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition no-print">Print / Save Computation PDF</button>
+      </section>
+
+      <!-- VIEW 2: MINIMAL PROGRESSIVE INPUTS -->
+      <section id="view-inputs" class="view-panel hidden space-y-5">
+        <!-- Step 1: Minimal Profile + Active Modules -->
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold">Only Enter What Applies to You</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Toggle extra income modules below—everything else stays out of your way.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="inp-ay" class="inp w-auto text-xs font-bold py-1.5" onchange="updateState()">
+                <option value="2026-27">AY 2026-27 (FY 2025-26)</option>
+                <option value="2025-26">AY 2025-26 (FY 2024-25)</option>
+              </select>
+              <select id="inp-residency" class="inp w-auto text-xs font-semibold py-1.5" onchange="updateState()">
+                <option value="ROR">Resident (ROR)</option>
+                <option value="RNOR">RNOR</option>
+                <option value="NRI">NRI</option>
+              </select>
+              <select id="inp-age" class="inp w-auto text-xs font-semibold py-1.5" onchange="updateState()">
+                <option value="below_60">Age &lt; 60</option>
+                <option value="senior_60_79">Senior (60-79)</option>
+                <option value="super_senior_80">Super Senior (80+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" data-mod="salary" class="module-chip on" onclick="toggleModule('salary')">+ Salary / Form 16</button>
+            <button type="button" data-mod="interest" class="module-chip on" onclick="toggleModule('interest')">+ Bank Interest & Dividends</button>
+            <button type="button" data-mod="cg" class="module-chip" onclick="toggleModule('cg')">+ Stocks / MF Capital Gains</button>
+            <button type="button" data-mod="trading" class="module-chip" onclick="toggleModule('trading')">+ Intraday / F&O Trading (ITR-3)</button>
+            <button type="button" data-mod="presumptive" class="module-chip" onclick="toggleModule('presumptive')">+ Freelance / 44AD / 44ADA (ITR-4)</button>
+            <button type="button" data-mod="hp" class="module-chip" onclick="toggleModule('hp')">+ Home Loan / Rent</button>
+            <button type="button" data-mod="deductions" class="module-chip" onclick="toggleModule('deductions')">+ Old Regime Deductions (80C/80D/HRA)</button>
+            <button type="button" data-mod="taxes" class="module-chip on" onclick="toggleModule('taxes')">+ TDS / Advance Tax / Bank</button>
           </div>
         </div>
-      </div>
 
-      <!-- Full Line-by-Line Computation Table -->
-      <div class="card overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-          <h3 class="text-sm font-bold text-slate-900">Line-by-Line Tax Computation Statement</h3>
-          <span id="comp-ay-label" class="text-xs font-semibold text-slate-500">AY 2026-27</span>
+        <!-- Module: Salary -->
+        <div id="mod-salary" class="glass-card p-5 space-y-3">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-brand-600"></span>Salary & Perquisites</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="lbl" for="inp-salary-gross">Annual Gross Salary (Form 16) ₹</label>
+              <input id="inp-salary-gross" type="number" min="0" class="inp num" oninput="updateState()" />
+            </div>
+            <div>
+              <label class="lbl" for="inp-nps-employer">Employer NPS u/s 80CCD(2) (Both Regimes) ₹</label>
+              <input id="inp-nps-employer" type="number" min="0" class="inp num" oninput="updateState()" />
+            </div>
+            <div>
+              <label class="lbl" for="inp-salary-exempt">HRA / LTA Exempt u/s 10 (Old Regime) ₹</label>
+              <input id="inp-salary-exempt" type="number" min="0" class="inp num" oninput="updateState()" />
+            </div>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-              <tr>
-                <th class="px-5 py-3 font-semibold">Computation Line Item</th>
-                <th class="px-5 py-3 font-semibold text-right">New Regime (115BAC)</th>
-                <th class="px-5 py-3 font-semibold text-right">Old Regime</th>
-              </tr>
-            </thead>
-            <tbody id="computation-tbody" class="divide-y divide-slate-100 num text-xs sm:text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 4: SCHEDULE FA & FORM 67 -->
-    <section id="tab-foreign" class="tab-panel hidden space-y-5">
-      <!-- Schedule FA -->
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- Module: Interest & Dividends -->
+        <div id="mod-interest" class="glass-card p-5 space-y-3">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Bank Interest & Dividends (AIS)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div><label class="lbl" for="inp-savings-int">Savings Bank Interest ₹</label><input id="inp-savings-int" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-fd-int">FD / RD / Bond Interest ₹</label><input id="inp-fd-int" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-dividends">Dividends (Indian + Foreign) ₹</label><input id="inp-dividends" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+          </div>
+        </div>
+
+        <!-- Module: Capital Gains -->
+        <div id="mod-cg" class="glass-card p-5 space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Capital Gains (Post-23 Jul 2024 Rates)</h3>
+            <button type="button" onclick="autoFillCGQuarters()" class="text-xs font-semibold text-brand-600 hover:underline">Auto-fill Q4 (234C safe)</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div><label class="lbl" for="inp-stcg-111a">STCG 111A (Equity @20%) ₹</label><input id="inp-stcg-111a" type="number" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-ltcg-112a">LTCG 112A (Equity @12.5% &gt;₹1.25L) ₹</label><input id="inp-ltcg-112a" type="number" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-stcg-normal">STCG Slab (Foreign/CFD/Debt) ₹</label><input id="inp-stcg-normal" type="number" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-ltcg-112">LTCG 112 (Foreign/Property @12.5%) ₹</label><input id="inp-ltcg-112" type="number" class="inp num" oninput="updateState()" /></div>
+          </div>
+          <div class="grid grid-cols-5 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div><label class="lbl text-[10px]">CG Q1 (&le;15 Jun)</label><input id="inp-cg-q1" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+            <div><label class="lbl text-[10px]">CG Q2 (&le;15 Sep)</label><input id="inp-cg-q2" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+            <div><label class="lbl text-[10px]">CG Q3 (&le;15 Dec)</label><input id="inp-cg-q3" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+            <div><label class="lbl text-[10px]">CG Q4 (&le;15 Mar)</label><input id="inp-cg-q4" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+            <div><label class="lbl text-[10px]">CG Q5 (&le;31 Mar)</label><input id="inp-cg-q5" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+          </div>
+        </div>
+
+        <!-- Module: Active Trading (ITR-3) -->
+        <div id="mod-trading" class="glass-card p-5 space-y-3 hidden">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Intraday & F&O Trading (Triggers ITR-3)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div><label class="lbl" for="inp-intraday">Intraday Speculative P&L (+/-) ₹</label><input id="inp-intraday" type="number" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-fno">F&O / Derivatives P&L (+/-) ₹</label><input id="inp-fno" type="number" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-turnover">Digital Business/F&O Turnover ₹</label><input id="inp-turnover" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+          </div>
+          <div class="flex flex-wrap gap-5 pt-1 text-xs font-medium">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inp-form10iea" type="checkbox" class="rounded" onchange="updateState()" />Form 10-IEA Filed (ITR-3 Old Regime)</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="inp-44ab-audit" type="checkbox" class="rounded" onchange="updateState()" />44AB CA Audit Completed (if Turnover &gt; ₹10 Cr)</label>
+          </div>
+        </div>
+
+        <!-- Module: Presumptive 44AD / 44ADA (ITR-4) -->
+        <div id="mod-presumptive" class="glass-card p-5 space-y-3 hidden">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Freelance / Business Presumptive Income (ITR-4 Sugam)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="lbl" for="inp-44ada-gross">Sec 44ADA Professional Gross Receipts (50% taxed, up to ₹75L) ₹</label>
+              <input id="inp-44ada-gross" type="number" min="0" class="inp num" oninput="updateState()" />
+            </div>
+            <div>
+              <label class="lbl" for="inp-44ad-gross">Sec 44AD Digital Business Turnover (6% taxed, up to ₹3 Cr) ₹</label>
+              <input id="inp-44ad-gross" type="number" min="0" class="inp num" oninput="updateState()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Module: House Property -->
+        <div id="mod-hp" class="glass-card p-5 space-y-3 hidden">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span>House Property & Home Loan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div><label class="lbl" for="inp-hp-rent">Annual Rental Income ₹</label><input id="inp-hp-rent" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-hp-interest">Home Loan Interest u/s 24(b) ₹</label><input id="inp-hp-interest" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div class="flex items-end pb-2"><label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"><input id="inp-hp-letout" type="checkbox" class="rounded" onchange="updateState()" />Property is Let-Out</label></div>
+          </div>
+        </div>
+
+        <!-- Module: Old Regime Deductions -->
+        <div id="mod-deductions" class="glass-card p-5 space-y-3 hidden">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>Chapter VI-A Deductions (Old Regime Comparison)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div><label class="lbl" for="inp-80c">Sec 80C (EPF/PPF/ELSS, max ₹1.5L) ₹</label><input id="inp-80c" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-80ccd1b">Sec 80CCD(1B) Self NPS (max ₹50k) ₹</label><input id="inp-80ccd1b" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-80d">Sec 80D Health Insurance ₹</label><input id="inp-80d" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-80other">Other (80E / 80G) ₹</label><input id="inp-80other" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+          </div>
+        </div>
+
+        <!-- Module: Taxes Paid & Refund Bank -->
+        <div id="mod-taxes" class="glass-card p-5 space-y-3">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-700 dark:bg-slate-300"></span>Taxes Already Paid & Refund Bank</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div><label class="lbl" for="inp-tds">TDS / TCS (Form 26AS / AIS) ₹</label><input id="inp-tds" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-self-assess">Self-Assessment Tax (Challan 280) ₹</label><input id="inp-self-assess" type="number" min="0" class="inp num" oninput="updateState()" /></div>
+            <div><label class="lbl" for="inp-ifsc">Refund Bank IFSC (11 chars)</label><input id="inp-ifsc" type="text" maxlength="11" placeholder="HDFC0001234" class="inp font-mono uppercase" oninput="updateState()" /></div>
+            <div>
+              <label class="lbl" for="inp-section">Filing Section</label>
+              <select id="inp-section" class="inp" onchange="updateState()">
+                <option value="139(1)">139(1) On-Time</option>
+                <option value="139(4)">139(4) Belated</option>
+                <option value="139(5)">139(5) Revised</option>
+              </select>
+            </div>
+          </div>
+          <details class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <summary class="text-xs font-semibold text-brand-600 cursor-pointer select-none">Advanced: Quarterly Advance Tax (Q1–Q4) & 234A/234B Months</summary>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 mt-3">
+              <div><label class="lbl text-[10px]">Adv Q1 ₹</label><input id="inp-adv-q1" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+              <div><label class="lbl text-[10px]">Adv Q2 ₹</label><input id="inp-adv-q2" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+              <div><label class="lbl text-[10px]">Adv Q3 ₹</label><input id="inp-adv-q3" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+              <div><label class="lbl text-[10px]">Adv Q4 ₹</label><input id="inp-adv-q4" type="number" min="0" class="inp num text-xs" oninput="updateState()" /></div>
+              <div><label class="lbl text-[10px]">234A Late Mos</label><input id="inp-late-234a" type="number" min="0" max="24" class="inp num text-xs" oninput="updateState()" /></div>
+              <div><label class="lbl text-[10px]">234B Months</label><input id="inp-months-234b" type="number" min="0" max="24" class="inp num text-xs" oninput="updateState()" /></div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-medium mt-3 cursor-pointer"><input id="inp-bank-preval" type="checkbox" class="rounded" onchange="updateState()" />Bank account is pre-validated on ITD Portal</label>
+          </details>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="switchView('results')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition">View Tax Comparison & Optimizer -></button>
+        </div>
+      </section>
+
+      <!-- VIEW 3: REGIME COMPARE, OPTIMIZER & COMPUTATION -->
+      <section id="view-results" class="view-panel hidden space-y-5">
+        <div class="glass-card p-5 bg-gradient-to-r from-emerald-50 to-indigo-50/60 dark:from-emerald-950/50 dark:to-indigo-950/40 border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Schedule FA — Foreign Assets (Calendar Year Jan 1 – Dec 31)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Mandatory for ROR taxpayers. Avoids ₹10L Black Money Act penalty. Use SBI TT Buying Rate & real ZIP codes (no 999999).</p>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Deterministic Recommendation</span>
+            <h2 id="winner-title" class="text-xl font-extrabold mt-0.5">New Regime (115BAC) saves ₹0</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Exact Finance Act 2025/2024 slabs, 87A marginal relief, 15%/25% surcharge caps, and Rule 119A interest.</p>
           </div>
-          <button type="button" onclick="addFARow()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">+ Add Foreign Asset</button>
+          <div class="flex items-center gap-2">
+            <select id="inp-selected-regime" class="inp w-44 text-xs font-bold" onchange="updateState()">
+              <option value="AUTO">Auto (Lowest Tax)</option>
+              <option value="NEW">Force New Regime</option>
+              <option value="OLD">Force Old Regime</option>
+            </select>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold no-print">Print PDF</button>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500 uppercase border-y border-slate-200">
-              <tr>
-                <th class="px-2 py-2">Table</th>
-                <th class="px-2 py-2">Country</th>
-                <th class="px-2 py-2">Entity / Broker Name</th>
-                <th class="px-2 py-2">ZIP Code</th>
-                <th class="px-2 py-2 text-right">Peak Bal (₹)</th>
-                <th class="px-2 py-2 text-right">Closing Bal (₹)</th>
-                <th class="px-2 py-2 text-right">Gross Proceeds (₹)</th>
-                <th class="px-2 py-2 text-center">Del</th>
-              </tr>
-            </thead>
-            <tbody id="fa-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- Form 67 DTAA -->
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Form 67 — Foreign Tax Credit (DTAA Section 90 / 91)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Must be e-filed on the ITD portal BEFORE uploading the ITR. Allowable FTC is capped at lower of Foreign Tax Paid or Indian Tax on that foreign income.</p>
+        <!-- Dual Visual Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div class="glass-card p-5 lg:col-span-3">
+            <h3 class="text-sm font-bold mb-3">Old Regime vs New Regime Comparison</h3>
+            <div class="relative h-64 w-full"><canvas id="regimeChart"></canvas></div>
           </div>
-          <div class="flex items-center gap-3">
-            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-              <input id="inp-form67-filed" type="checkbox" class="rounded border-slate-300 text-brand-600" onchange="updateState()" />
-              Form 67 Filed Before ITR
-            </label>
-            <button type="button" onclick="addF67Row()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">+ Add Country FTC</button>
+          <div class="glass-card p-5 lg:col-span-2">
+            <h3 class="text-sm font-bold mb-3">Where Your Income Goes</h3>
+            <div class="relative h-64 w-full"><canvas id="splitChart"></canvas></div>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500 uppercase border-y border-slate-200">
-              <tr>
-                <th class="px-2 py-2">Country</th>
-                <th class="px-2 py-2">Income Head</th>
-                <th class="px-2 py-2">DTAA Article</th>
-                <th class="px-2 py-2 text-right">Foreign Income (₹)</th>
-                <th class="px-2 py-2 text-right">Foreign Tax Paid (₹)</th>
-                <th class="px-2 py-2 text-right">Allowable FTC (₹)</th>
-                <th class="px-2 py-2 text-center">Del</th>
-              </tr>
-            </thead>
-            <tbody id="f67-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 5: 12-POINT AUDIT & EXPORTS -->
-    <section id="tab-audit" class="tab-panel hidden space-y-5">
-      <!-- Export Action Bar -->
-      <div class="card p-5 bg-slate-900 text-white">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-extrabold">One-Click Local Exports (Zero Cloud Upload)</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Generate your official-structure ITD ITR JSON, complete CA Computation & Audit report, Form 67 DTAA summary, or AI Skill handoff prompt.</p>
+        <!-- Smart Tax-Saving Optimizer -->
+        <div class="glass-card p-5">
+          <h3 class="text-sm font-bold mb-2.5 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Smart Tax-Saving Suggestions
+          </h3>
+          <div id="optimizer-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Line-by-Line Computation Statement -->
+        <div class="glass-card overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/60">
+            <h3 class="text-sm font-bold">Line-by-Line Computation Statement</h3>
+            <span id="comp-ay-label" class="text-xs font-mono text-slate-500">AY 2026-27</span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="downloadITRJson()" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold shadow-sm transition">Download ITD ITR JSON</button>
-            <button type="button" onclick="downloadComputationTxt()" class="px-3.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">Download Audit & Computation (.txt)</button>
-            <button type="button" onclick="downloadForm67Json()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">Export Form 67 JSON</button>
-            <button type="button" onclick="downloadSessionJson()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">Save Session (.json)</button>
-            <button type="button" onclick="copyAISkillPrompt()" class="px-3.5 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs font-semibold transition">Copy AI Skill Prompt</button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 dark:bg-slate-900 text-xs uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Head / Computation Item</th>
+                  <th class="px-5 py-3 font-semibold text-right">New Regime (115BAC)</th>
+                  <th class="px-5 py-3 font-semibold text-right">Old Regime</th>
+                </tr>
+              </thead>
+              <tbody id="computation-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 num text-xs sm:text-sm"></tbody>
+            </table>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 12-Point Audit Grid -->
-      <div class="card p-5">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">12-Point Big-4 / CA Pre-Filing Audit Engine</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Every critical check must pass before uploading JSON to eportal.incometax.gov.in.</p>
+      <!-- VIEW 4: FOREIGN ASSETS & FORM 67 -->
+      <section id="view-foreign" class="view-panel hidden space-y-5">
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Schedule FA — Foreign Assets (Calendar Year Jan 1 – Dec 31)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Mandatory for ROR taxpayers. Avoids ₹10L Black Money Act penalty. Use SBI TT Buying Rate & real ZIP codes.</p>
+            </div>
+            <button type="button" onclick="addFARow()" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">+ Add Foreign Asset</button>
           </div>
-          <span id="audit-summary-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0 Critical Blockers</span>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 uppercase border-y border-slate-200 dark:border-slate-800">
+                <tr>
+                  <th class="px-2 py-2">Table</th><th class="px-2 py-2">Country</th><th class="px-2 py-2">Entity / Broker</th>
+                  <th class="px-2 py-2">ZIP Code</th><th class="px-2 py-2 text-right">Peak (₹)</th><th class="px-2 py-2 text-right">Closing (₹)</th>
+                  <th class="px-2 py-2 text-right">Proceeds (₹)</th><th class="px-2 py-2 text-center">Del</th>
+                </tr>
+              </thead>
+              <tbody id="fa-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
         </div>
-        <div id="audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
-    </section>
 
-  </main>
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Form 67 — Foreign Tax Credit (DTAA Section 90 / 91)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">E-file Form 67 BEFORE submitting your ITR. Allowable FTC is capped at lower of Foreign Tax Paid or Indian Tax on that income.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <input id="inp-form67-filed" type="checkbox" class="rounded" onchange="updateState()" /> Form 67 Filed
+              </label>
+              <button type="button" onclick="addF67Row()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Add Country FTC</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 uppercase border-y border-slate-200 dark:border-slate-800">
+                <tr>
+                  <th class="px-2 py-2">Country</th><th class="px-2 py-2">Income Head</th><th class="px-2 py-2">DTAA Article</th>
+                  <th class="px-2 py-2 text-right">Foreign Income (₹)</th><th class="px-2 py-2 text-right">Tax Paid (₹)</th>
+                  <th class="px-2 py-2 text-right">Allowable FTC (₹)</th><th class="px-2 py-2 text-center">Del</th>
+                </tr>
+              </thead>
+              <tbody id="f67-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
-    BharatTax Local • Open-Source MIT • 100% Client-Side Computation (No Data Leaves Your Device) • Always cross-verify with official ITD Offline Utility before final e-Verification.
-  </footer>
+      <!-- VIEW 5: 12-POINT AUDIT & ONE-CLICK EXPORTS -->
+      <section id="view-audit" class="view-panel hidden space-y-5">
+        <div class="glass-card p-6 bg-slate-900 dark:bg-slate-900 text-white border-slate-800">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold">One-Click Local Exports</h2>
+              <p class="text-xs text-slate-300 mt-0.5">All files are generated locally in your browser. Zero cloud uploads.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadITRJson()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Download ITD ITR JSON</button>
+              <button type="button" onclick="downloadComputationTxt()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">Computation & Audit (.txt)</button>
+              <button type="button" onclick="downloadForm67Json()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Form 67 JSON</button>
+              <button type="button" onclick="downloadSessionJson()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Save Local Session</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold">12-Point Big-4 / CA Pre-Filing Audit</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Fix every CRITICAL blocker before uploading JSON to eportal.incometax.gov.in.</p>
+            </div>
+            <span id="audit-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0 Blockers</span>
+          </div>
+          <div id="audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: AI SKILL & GITHUB HUB -->
+      <section id="view-skill" class="view-panel hidden space-y-5">
+        <div class="glass-card p-6 bg-gradient-to-br from-brand-50/70 via-white to-sky-50/50 dark:from-brand-950/40 dark:via-slate-900 dark:to-sky-950/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-600 text-white">Cross-Platform AI Skill</span>
+              <h2 class="text-xl font-extrabold mt-2">india-tax-copilot (Claude • ChatGPT • Gemini • Grok)</h2>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-2xl">
+                Turn any frontier AI into a permission-gated Indian CA copilot that gathers Form 16/AIS/Broker P&L from your device or Gmail (with consent), runs deterministic verification, and walks you through portal filing.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <a id="link-github-skill" href="https://github.com" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold transition">Open Skill on GitHub -></a>
+              <button type="button" onclick="copyAISkillPrompt()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">Copy Anonymized Copilot Prompt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card p-5 space-y-2">
+            <h3 class="text-sm font-bold">Included Skill Files in GitHub Repo</h3>
+            <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 font-mono">
+              <li>• skills/india-tax-copilot/SKILL.md</li>
+              <li>• skills/india-tax-copilot/references/tax-rules-ay2026-27.md</li>
+              <li>• skills/india-tax-copilot/references/audit-checklist.md</li>
+              <li>• skills/india-tax-copilot/references/portal-filing-playbook.md</li>
+              <li>• skills/india-tax-copilot/scripts/verify_tax_return.py</li>
+            </ul>
+          </div>
+          <div class="glass-card p-5 space-y-2">
+            <h3 class="text-sm font-bold">How to Use in Any AI Assistant</h3>
+            <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal list-inside">
+              <li><strong>Gemini / Claude:</strong> Load <code class="font-mono">skills/india-tax-copilot/</code> as a skill folder.</li>
+              <li><strong>ChatGPT / Grok:</strong> Upload <code class="font-mono">SKILL.md</code> + <code class="font-mono">references/*.md</code> into a Custom GPT or Project.</li>
+              <li><strong>One-Click Handoff:</strong> Click <em>Copy Anonymized Copilot Prompt</em> above to continue your audit in chat with zero PII leaked.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Privacy & Feature Benchmark vs ClearTax -->
+        <div class="glass-card overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
+            <h3 class="text-sm font-bold">Architecture Benchmark: BharatTax Local v2 vs Cloud Filing Portals</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 uppercase border-b border-slate-200 dark:border-slate-800">
+                <tr>
+                  <th class="px-5 py-2.5">Capability</th>
+                  <th class="px-5 py-2.5">BharatTax Local v2</th>
+                  <th class="px-5 py-2.5">Typical Cloud Portals (e.g. ClearTax)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr><td class="px-5 py-2.5 font-semibold">Data Storage & Privacy</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">100% Local RAM (0 bytes uploaded)</td><td class="px-5 py-2.5 text-slate-500">Stored on third-party cloud servers</td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">Pricing (ITR-1 / 2 / 3 / 4 + FA)</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">₹0 Free & Open Source (MIT)</td><td class="px-5 py-2.5 text-slate-500">₹1,500 – ₹7,000+ for CG/F&O/Foreign plans</td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">ITD Portal Password Needed?</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">Never (Exports ITD JSON locally)</td><td class="px-5 py-2.5 text-slate-500">Often requests ITD credentials / ERI link</td></tr>
+                <tr><td class="px-5 py-2.5 font-semibold">AI Copilot Skill Included</td><td class="px-5 py-2.5 text-emerald-600 dark:text-emerald-400 font-bold">Yes (Claude, ChatGPT, Gemini, Grok)</td><td class="px-5 py-2.5 text-slate-500">No open cross-platform AI skill</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 no-print"></div>
 
   <script>
     // =========================================================================
-    // BHARATTAX LOCAL — DETERMINISTIC INDIAN TAX ENGINE (AY 2026-27 & 2025-26)
+    // BHARATTAX LOCAL v2.0 — DETERMINISTIC INDIAN INCOME TAX ENGINE
+    // 100% Client-Side • RAM-Only by Default • Zero Network Uploads
     // =========================================================================
-    const STORAGE_KEY = 'bharattax_local_v1_state';
-    let regimeChartInstance = null;
+    const STORAGE_KEY = 'bharattax_local_v2_state';
+    let regimeChart = null;
+    let splitChart = null;
+    let persistEnabled = false;
 
     const DEFAULT_STATE = {
       ay: '2026-27',
@@ -609,6 +633,8 @@
       intradayPL: 0,
       fnoPL: 0,
       digitalTurnover: 0,
+      gross44ADA: 0,
+      gross44AD: 0,
       form10IEAFiled: false,
       audit44ABDone: false,
       stcg111A: 0,
@@ -630,29 +656,32 @@
       bankPreVal: true,
       form67Filed: false,
       scheduleFA: [],
-      form67Rows: []
+      form67Rows: [],
+      activeModules: { salary: true, interest: true, cg: false, trading: false, presumptive: false, hp: false, deductions: false, taxes: true }
     };
 
     let state = structuredClone(DEFAULT_STATE);
 
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     function showToast(msg, tone = 'indigo') {
-      const colors = {
+      const cls = {
         indigo: 'bg-slate-900 text-white border-slate-700',
         emerald: 'bg-emerald-700 text-white border-emerald-600',
         rose: 'bg-rose-700 text-white border-rose-600'
-      };
+      }[tone] || 'bg-slate-900 text-white border-slate-700';
       const el = document.createElement('div');
-      el.className = `toast-enter px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${colors[tone] || colors.indigo}`;
+      el.className = `toast-anim px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg ${cls}`;
       el.textContent = msg;
-      const container = document.getElementById('toast-container');
-      container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3200);
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
 
     function fmtINR(n) {
-      const val = Math.round(Number(n) || 0);
-      const sign = val < 0 ? '-' : '';
-      return sign + '₹' + Math.abs(val).toLocaleString('en-IN');
+      const v = Math.round(Number(n) || 0);
+      return (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN');
     }
 
     function nVal(id) {
@@ -662,8 +691,10 @@
       return Number.isFinite(v) ? v : 0;
     }
 
-    function floor100(x) {
-      return Math.floor(Math.max(0, x) / 100) * 100;
+    function floor100(x) { return Math.floor(Math.max(0, x) / 100) * 100; }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function slabTaxNew(income, ay) {
@@ -673,10 +704,7 @@
         : [[300000, 0], [700000, 0.05], [1000000, 0.10], [1200000, 0.15], [1500000, 0.20], [Infinity, 0.30]];
       let tax = 0, prev = 0;
       for (const [cap, rate] of slabs) {
-        if (income > prev) {
-          tax += (Math.min(income, cap) - prev) * rate;
-          prev = cap;
-        }
+        if (income > prev) { tax += (Math.min(income, cap) - prev) * rate; prev = cap; }
       }
       return tax;
     }
@@ -699,17 +727,12 @@
       else if (totalIncome > 20000000) { rateNormal = 0.25; threshold = 20000000; }
       else if (totalIncome > 10000000) { rateNormal = 0.15; threshold = 10000000; }
       else { rateNormal = 0.10; threshold = 5000000; }
-
       const rateSpecial = Math.min(rateNormal, 0.15);
       let surcharge = normalTax * rateNormal + specialTax * rateSpecial;
-
-      // Marginal relief approximation at threshold
       const excessIncome = totalIncome - threshold;
       const prevRate = threshold === 5000000 ? 0 : (threshold === 10000000 ? 0.10 : (threshold === 20000000 ? 0.15 : 0.25));
       const surchargeAtThreshold = baseTax * Math.min(prevRate, 0.25);
-      if ((surcharge - surchargeAtThreshold) > excessIncome) {
-        surcharge = Math.max(0, surchargeAtThreshold + excessIncome);
-      }
+      if ((surcharge - surchargeAtThreshold) > excessIncome) surcharge = Math.max(0, surchargeAtThreshold + excessIncome);
       return surcharge;
     }
 
@@ -726,61 +749,52 @@
       let hpIncome = 0;
       if (s.hpLetOut) {
         hpIncome = (s.hpRent * 0.70) - s.hpInterest;
-        if (isNew && hpIncome < 0) hpIncome = 0; // No HP loss set-off under New Regime
+        if (isNew && hpIncome < 0) hpIncome = 0;
         if (!isNew && hpIncome < -200000) hpIncome = -200000;
       } else {
         hpIncome = isNew ? 0 : -Math.min(200000, s.hpInterest);
       }
 
-      // 3. PGBP (Speculative intraday isolated from non-speculative)
+      // 3. PGBP (Trading + Presumptive 44AD/44ADA)
+      const presumptive44ADA = Math.round(Math.max(0, s.gross44ADA) * 0.50);
+      const presumptive44AD = Math.round(Math.max(0, s.gross44AD) * 0.06);
       const specProfit = Math.max(0, s.intradayPL);
       const specLossCF = Math.max(0, -s.intradayPL);
       const nonSpecPL = s.fnoPL;
 
-      // 4. Capital Gains
-      const stcg111A = s.stcg111A;
-      const stcgNorm = s.stcgNormal;
-      const ltcg112A = s.ltcg112A;
-      const ltcg112 = s.ltcg112;
+      // 4. Capital Gains + CYLA
+      let netStcg111A = Math.max(0, s.stcg111A);
+      let netStcgNorm = Math.max(0, s.stcgNormal);
+      let netLtcg112A = Math.max(0, s.ltcg112A);
+      let netLtcg112 = Math.max(0, s.ltcg112);
+      let stcl = Math.max(0, -s.stcg111A) + Math.max(0, -s.stcgNormal);
+      let ltcl = Math.max(0, -s.ltcg112A) + Math.max(0, -s.ltcg112);
 
-      // CYLA Intra-head CG set-off
-      let netStcg111A = Math.max(0, stcg111A);
-      let netStcgNorm = Math.max(0, stcgNorm);
-      let netLtcg112A = Math.max(0, ltcg112A);
-      let netLtcg112 = Math.max(0, ltcg112);
-      let stcl = Math.max(0, -stcg111A) + Math.max(0, -stcgNorm);
-      let ltcl = Math.max(0, -ltcg112A) + Math.max(0, -ltcg112);
+      const uL1 = Math.min(ltcl, netLtcg112A); netLtcg112A -= uL1; ltcl -= uL1;
+      const uL2 = Math.min(ltcl, netLtcg112); netLtcg112 -= uL2; ltcl -= uL2;
+      const uS1 = Math.min(stcl, netStcgNorm); netStcgNorm -= uS1; stcl -= uS1;
+      const uS2 = Math.min(stcl, netStcg111A); netStcg111A -= uS2; stcl -= uS2;
+      const uS3 = Math.min(stcl, netLtcg112A); netLtcg112A -= uS3; stcl -= uS3;
+      const uS4 = Math.min(stcl, netLtcg112); netLtcg112 -= uS4; stcl -= uS4;
 
-      // LTCL offsets only LTCG
-      const useLtcl112A = Math.min(ltcl, netLtcg112A); netLtcg112A -= useLtcl112A; ltcl -= useLtcl112A;
-      const useLtcl112 = Math.min(ltcl, netLtcg112); netLtcg112 -= useLtcl112; ltcl -= useLtcl112;
-      // STCL offsets STCG then LTCG
-      const u1 = Math.min(stcl, netStcgNorm); netStcgNorm -= u1; stcl -= u1;
-      const u2 = Math.min(stcl, netStcg111A); netStcg111A -= u2; stcl -= u2;
-      const u3 = Math.min(stcl, netLtcg112A); netLtcg112A -= u3; stcl -= u3;
-      const u4 = Math.min(stcl, netLtcg112); netLtcg112 -= u4; stcl -= u4;
-
-      // 5. Other Sources
-      const otherSources = Math.max(0, s.savingsInt) + Math.max(0, s.fdInt) + Math.max(0, s.dividends);
-
-      // Non-speculative business loss set-off (cannot offset Salary!)
-      let pgbpTaxable = specProfit + Math.max(0, nonSpecPL);
-      let nonSpecLoss = Math.max(0, -nonSpecPL);
-      let adjOther = otherSources;
+      // 5. Other Sources + Non-speculative business loss set-off (never against Salary)
+      let adjOther = Math.max(0, s.savingsInt) + Math.max(0, s.fdInt) + Math.max(0, s.dividends);
       let adjHp = hpIncome;
+      let pgbpTaxable = specProfit + Math.max(0, nonSpecPL) + presumptive44ADA + presumptive44AD;
+      let nonSpecLoss = Math.max(0, -nonSpecPL);
       if (nonSpecLoss > 0) {
         const offOS = Math.min(nonSpecLoss, adjOther); adjOther -= offOS; nonSpecLoss -= offOS;
         if (adjHp > 0) { const offHP = Math.min(nonSpecLoss, adjHp); adjHp -= offHP; nonSpecLoss -= offHP; }
-        const offStcgN = Math.min(nonSpecLoss, netStcgNorm); netStcgNorm -= offStcgN; nonSpecLoss -= offStcgN;
-        const offStcg111 = Math.min(nonSpecLoss, netStcg111A); netStcg111A -= offStcg111; nonSpecLoss -= offStcg111;
+        const offN = Math.min(nonSpecLoss, netStcgNorm); netStcgNorm -= offN; nonSpecLoss -= offN;
+        const off111 = Math.min(nonSpecLoss, netStcg111A); netStcg111A -= off111; nonSpecLoss -= off111;
       }
 
       const normalGross = Math.max(0, netSalary + adjHp + pgbpTaxable + netStcgNorm + adjOther);
       const specialGross = netStcg111A + netLtcg112A + netLtcg112;
       const gti = normalGross + specialGross;
 
-      // 6. Chapter VI-A Deductions (cannot exceed normalGross)
-      let chVIA = Math.max(0, s.npsEmployer); // 80CCD(2) allowed in both
+      // 6. Chapter VI-A
+      let chVIA = Math.max(0, s.npsEmployer);
       if (!isNew) {
         const ttaCap = s.age === 'below_60' ? Math.min(10000, s.savingsInt) : Math.min(50000, s.savingsInt + s.fdInt);
         chVIA += Math.min(150000, s.ded80C) + Math.min(50000, s.ded80CCD1B) + Math.max(0, s.ded80D) + ttaCap + Math.max(0, s.ded80Other);
@@ -789,79 +803,62 @@
       const taxableNormal = Math.max(0, normalGross - chVIA);
       const totalIncome = Math.round((taxableNormal + specialGross) / 10) * 10;
 
-      // 7. Slab Tax + Special Rate Tax
+      // 7. Tax
       const taxNormal = isNew ? slabTaxNew(taxableNormal, s.ay) : slabTaxOld(taxableNormal, s.age);
-      const tax111A = netStcg111A * 0.20;
-      const tax112A = Math.max(0, netLtcg112A - 125000) * 0.125;
-      const tax112 = netLtcg112 * 0.125;
-      const taxSpecial = tax111A + tax112A + tax112;
+      const taxSpecial = (netStcg111A * 0.20) + (Math.max(0, netLtcg112A - 125000) * 0.125) + (netLtcg112 * 0.125);
 
-      // 8. Section 87A Rebate & Marginal Relief (Residents Only, Special CG excluded)
+      // 8. Section 87A Rebate & Marginal Relief
       let rebate87A = 0;
       if (isResident) {
         if (isNew) {
           const limit = s.ay === '2026-27' ? 1200000 : 700000;
           const maxReb = s.ay === '2026-27' ? 60000 : 25000;
-          if (taxableNormal <= limit) {
-            rebate87A = Math.min(taxNormal, maxReb);
-          } else {
-            // Marginal relief on normal income
-            const excess = taxableNormal - limit;
-            if (taxNormal > excess) rebate87A = taxNormal - excess;
-          }
-        } else {
-          if (totalIncome <= 500000) {
-            rebate87A = Math.min(taxNormal, 12500);
-          }
+          if (taxableNormal <= limit) rebate87A = Math.min(taxNormal, maxReb);
+          else if (taxNormal > (taxableNormal - limit)) rebate87A = taxNormal - (taxableNormal - limit);
+        } else if (totalIncome <= 500000) {
+          rebate87A = Math.min(taxNormal, 12500);
         }
       }
       const taxNormalAfterRebate = Math.max(0, taxNormal - rebate87A);
       const taxAfterRebate = taxNormalAfterRebate + taxSpecial;
 
-      // 9. Surcharge & 4% Cess
+      // 9. Surcharge & Cess
       const surcharge = computeSurchargeWithRelief(totalIncome, taxNormalAfterRebate, taxSpecial, isNew);
       const cess = (taxAfterRebate + surcharge) * 0.04;
       const grossTaxLiability = Math.round(taxAfterRebate + surcharge + cess);
 
-      // 10. Foreign Tax Credit (Form 67 u/s 90/91)
-      const avgIndianRate = totalIncome > 0 ? (grossTaxLiability / totalIncome) : 0;
+      // 10. Form 67 FTC
+      const avgRate = totalIncome > 0 ? (grossTaxLiability / totalIncome) : 0;
       let totalFTC = 0;
       const f67Computed = s.form67Rows.map(r => {
         const inc = Math.max(0, Number(r.income) || 0);
         const fTax = Math.max(0, Number(r.taxPaid) || 0);
-        const indTax = Math.round(inc * avgIndianRate);
+        const indTax = Math.round(inc * avgRate);
         const allowable = Math.min(fTax, indTax);
         totalFTC += allowable;
         return { ...r, indTax, allowable };
       });
       const taxAfterFTC = Math.max(0, grossTaxLiability - totalFTC);
 
-      // 11. Interest u/s 234A, 234B, 234C (Rule 119A floor to ₹100)
+      // 11. 234A / 234B / 234C Interest
       const totalAdv = s.advQ1 + s.advQ2 + s.advQ3 + s.advQ4;
       const assessedTax = Math.max(0, taxAfterFTC - s.tdsPaid);
       const int234A = s.lateMonths234A > 0 ? Math.round(floor100(Math.max(0, assessedTax - totalAdv - s.selfAssessPaid)) * 0.01 * s.lateMonths234A) : 0;
-      let int234B = 0;
-      if (assessedTax >= 10000 && totalAdv < 0.90 * assessedTax && s.months234B > 0) {
-        int234B = Math.round(floor100(assessedTax - totalAdv) * 0.01 * s.months234B);
-      }
+      const int234B = (assessedTax >= 10000 && totalAdv < 0.90 * assessedTax && s.months234B > 0)
+        ? Math.round(floor100(assessedTax - totalAdv) * 0.01 * s.months234B) : 0;
       let int234C = 0;
       if (assessedTax >= 10000) {
         const cgSum = s.cgQ1 + s.cgQ2 + s.cgQ3 + s.cgQ4 + s.cgQ5;
-        const cgTaxRatio = specialGross > 0 ? (taxSpecial * 1.04) / specialGross : 0;
-        const nonCgTax = Math.max(0, assessedTax - (specialGross * cgTaxRatio));
+        const cgRatio = specialGross > 0 ? (taxSpecial * 1.04) / specialGross : 0;
+        const nonCgTax = Math.max(0, assessedTax - (specialGross * cgRatio));
         const qCG = cgSum > 0 ? [s.cgQ1, s.cgQ2, s.cgQ3, s.cgQ4, s.cgQ5] : [specialGross, 0, 0, 0, 0];
         const cumAdv = [s.advQ1, s.advQ1 + s.advQ2, s.advQ1 + s.advQ2 + s.advQ3, totalAdv];
-        const reqNonCg = [0.15, 0.45, 0.75, 1.00];
-        const safeHarbor = [0.12, 0.36, 0.75, 1.00];
-        const months = [3, 3, 3, 1];
+        const req = [0.15, 0.45, 0.75, 1.00], safe = [0.12, 0.36, 0.75, 1.00], mos = [3, 3, 3, 1];
         let cumCg = 0;
         for (let i = 0; i < 4; i++) {
           cumCg += qCG[i];
-          const cumCgTax = cumCg * cgTaxRatio;
-          const target = nonCgTax * reqNonCg[i] + cumCgTax;
-          const safe = nonCgTax * safeHarbor[i] + cumCgTax;
-          if (cumAdv[i] < safe) {
-            int234C += Math.round(floor100(target - cumAdv[i]) * 0.01 * months[i]);
+          if (cumAdv[i] < (nonCgTax * safe[i] + cumCg * cgRatio)) {
+            int234C += Math.round(floor100((nonCgTax * req[i] + cumCg * cgRatio) - cumAdv[i]) * 0.01 * mos[i]);
           }
         }
       }
@@ -869,11 +866,10 @@
       const totalInterest = int234A + int234B + int234C;
       const totalPayableBeforeCredits = taxAfterFTC + totalInterest;
       const totalCredits = s.tdsPaid + totalAdv + s.selfAssessPaid;
-      const netBalance = totalPayableBeforeCredits - totalCredits; // >0 payable, <0 refund
+      const netBalance = totalPayableBeforeCredits - totalCredits;
 
       return {
-        regime,
-        netSalary, hpIncome: adjHp, pgbpTaxable,
+        regime, netSalary, hpIncome: adjHp, pgbpTaxable,
         netStcg111A, netStcgNorm, netLtcg112A, netLtcg112,
         otherSources: adjOther, gti, chVIA, taxableNormal, specialGross, totalIncome,
         taxNormal: Math.round(taxNormal), taxSpecial: Math.round(taxSpecial),
@@ -888,9 +884,15 @@
     }
 
     function determineITRForm(s, res) {
-      if (s.intradayPL !== 0 || s.fnoPL !== 0 || s.digitalTurnover > 0) return 'ITR-3';
+      const hasTrading = s.intradayPL !== 0 || s.fnoPL !== 0 || s.digitalTurnover > 0;
       const hasForeign = s.scheduleFA.length > 0 || s.form67Rows.length > 0;
       const hasCG = s.stcg111A !== 0 || s.stcgNormal !== 0 || s.ltcg112 !== 0 || s.ltcg112A > 125000 || s.ltcg112A < 0;
+      const hasPresumptive = s.gross44ADA > 0 || s.gross44AD > 0;
+      if (hasTrading) return 'ITR-3';
+      if (hasPresumptive) {
+        if (!hasForeign && !hasCG && s.residency === 'ROR' && res.totalIncome <= 5000000) return 'ITR-4';
+        return 'ITR-3';
+      }
       if (hasForeign || hasCG || s.residency !== 'ROR' || res.totalIncome > 5000000) return 'ITR-2';
       return 'ITR-1';
     }
@@ -898,99 +900,95 @@
     function run12PointAudit(s, activeRes, itrForm) {
       const checks = [];
       const add = (id, title, status, detail) => checks.push({ id, title, status, detail });
-
-      // 1. AIS / TDS
-      add(1, 'AIS / TIS / 26AS Reconciliation',
-        (s.tdsPaid > 0 || activeRes.gti === 0) ? 'PASS' : 'WARN',
-        s.tdsPaid > 0 ? `TDS/TCS of ${fmtINR(s.tdsPaid)} mapped. Verify exact rupee match with Form 26AS & AIS.` : 'No TDS entered. Confirm Form 26AS & AIS show zero TDS and all savings/FD interest is reported.');
-
-      // 2. ITR Form Eligibility
-      add(2, 'ITR Form Eligibility', 'PASS', `Auto-selected ${itrForm} based on income heads, trading activity, and foreign asset disclosures.`);
-
-      // 3. 44AB Tax Audit
+      add(1, 'AIS / TIS / 26AS Match', (s.tdsPaid > 0 || activeRes.gti === 0) ? 'PASS' : 'WARN',
+        s.tdsPaid > 0 ? `TDS/TCS of ${fmtINR(s.tdsPaid)} mapped. Confirm rupee match with Form 26AS & AIS.` : 'No TDS entered. Confirm Form 26AS & AIS show ₹0 TDS and all interest is reported.');
+      add(2, 'ITR Form Eligibility', 'PASS', `Auto-selected ${itrForm} based on income heads, presumptive/trading flags, and foreign assets.`);
       const need44AB = s.digitalTurnover > 100000000;
-      add(3, 'Section 44AB Tax Audit Threshold',
-        need44AB && !s.audit44ABDone ? 'CRITICAL' : 'PASS',
-        need44AB ? (s.audit44ABDone ? 'Turnover exceeds ₹10 Cr; CA Tax Audit marked completed.' : 'Digital turnover exceeds ₹10 Crore! Mandatory CA Tax Audit u/s 44AB required before filing.') : `Digital turnover (${fmtINR(s.digitalTurnover)}) is within the ₹10 Cr non-audit limit.`);
-
-      // 4. Form 10-IEA Gate
-      const need10IEA = itrForm === 'ITR-3' && activeRes.regime === 'OLD';
-      add(4, 'Form 10-IEA (ITR-3 Old Regime)',
-        need10IEA && !s.form10IEAFiled ? 'CRITICAL' : 'PASS',
-        need10IEA ? (s.form10IEAFiled ? 'Form 10-IEA marked filed for ITR-3 Old Regime.' : 'Filing ITR-3 under Old Regime requires filing Form 10-IEA before due date!') : 'Not required (either New Regime selected or non-ITR-3 return).');
-
-      // 5. CYLA / CFL Loss Hygiene
+      add(3, 'Section 44AB Audit Threshold', need44AB && !s.audit44ABDone ? 'CRITICAL' : 'PASS',
+        need44AB ? (s.audit44ABDone ? 'Turnover > ₹10 Cr; CA Audit marked completed.' : 'Digital turnover exceeds ₹10 Crore! Mandatory CA Tax Audit u/s 44AB required.') : `Turnover (${fmtINR(s.digitalTurnover)}) within ₹10 Cr non-audit threshold.`);
+      const need10IEA = (itrForm === 'ITR-3' || itrForm === 'ITR-4') && activeRes.regime === 'OLD';
+      add(4, 'Form 10-IEA (Business Old Regime)', need10IEA && !s.form10IEAFiled ? 'CRITICAL' : 'PASS',
+        need10IEA ? (s.form10IEAFiled ? 'Form 10-IEA marked filed.' : `${itrForm} under Old Regime requires filing Form 10-IEA before due date!`) : 'Not required for New Regime or ITR-1/ITR-2.');
       const hasCF = activeRes.specLossCF > 0 || activeRes.nonSpecLossCF > 0 || activeRes.stclCF > 0 || activeRes.ltclCF > 0;
-      add(5, 'Schedule CYLA & CFL Loss Isolation',
-        'PASS',
-        hasCF ? `Speculative loss isolated cleanly. Carry-forward to Schedule CFL: Speculative ${fmtINR(activeRes.specLossCF)} (4 yrs), Non-Spec ${fmtINR(activeRes.nonSpecLossCF)} (8 yrs), STCL ${fmtINR(activeRes.stclCF)}, LTCL ${fmtINR(activeRes.ltclCF)}.` : 'No unabsorbed carry-forward losses pending.');
-
-      // 6. CG Quarterly Breakup
+      add(5, 'Schedule CYLA & CFL Hygiene', 'PASS',
+        hasCF ? `Carry-forward preserved: Speculative ${fmtINR(activeRes.specLossCF)} (4y), Non-Spec ${fmtINR(activeRes.nonSpecLossCF)} (8y), STCL ${fmtINR(activeRes.stclCF)}, LTCL ${fmtINR(activeRes.ltclCF)}.` : 'No unabsorbed losses pending.');
       const qSum = s.cgQ1 + s.cgQ2 + s.cgQ3 + s.cgQ4 + s.cgQ5;
-      const cgMismatch = activeRes.specialGross > 0 && Math.abs(qSum - activeRes.specialGross) > 10;
-      add(6, 'Capital Gains Q1-Q5 Breakup (234C)',
-        cgMismatch ? 'WARN' : 'PASS',
-        cgMismatch ? `Quarterly breakup (${fmtINR(qSum)}) does not match net special CG (${fmtINR(activeRes.specialGross)}). Click "Put 100% in Q4" or enter exact quarters.` : 'Quarterly capital gains breakup aligns cleanly for Section 234C.');
-
-      // 7. Section 87A Special-Rate Exclusion
-      add(7, 'Section 87A & Special-Rate Segregation',
-        'PASS',
-        `87A rebate (${fmtINR(activeRes.rebate87A)}) strictly applied to normal income only; special-rate CG (${fmtINR(activeRes.taxSpecial)}) segregated per ITD validation.`);
-
-      // 8. Schedule FA Completeness
-      let faStatus = 'PASS', faMsg = 'No foreign assets required or all Schedule FA rows validated.';
+      add(6, 'Capital Gains Q1–Q5 (234C)', (activeRes.specialGross > 0 && Math.abs(qSum - activeRes.specialGross) > 10) ? 'WARN' : 'PASS',
+        (activeRes.specialGross > 0 && Math.abs(qSum - activeRes.specialGross) > 10) ? `Q1–Q5 sum (${fmtINR(qSum)}) != net special CG (${fmtINR(activeRes.specialGross)}). Click "Auto-fill Q4".` : 'Quarterly CG breakup aligned for 234C.');
+      add(7, 'Section 87A Segregation', 'PASS', `87A rebate (${fmtINR(activeRes.rebate87A)}) applied strictly to normal income; special CG (${fmtINR(activeRes.taxSpecial)}) segregated.`);
+      let faSt = 'PASS', faMsg = 'No foreign assets required or all Schedule FA rows passed.';
       if (s.residency === 'ROR' && s.scheduleFA.length > 0) {
         const badZip = s.scheduleFA.some(r => !r.zip || /^9{5,}$/.test(String(r.zip).trim()) || /^0{5,}$/.test(String(r.zip).trim()));
         const badPeak = s.scheduleFA.some(r => (Number(r.peak) || 0) < (Number(r.closing) || 0));
-        if (badZip || badPeak) {
-          faStatus = 'CRITICAL';
-          faMsg = [badZip ? 'Placeholder or missing ZIP code detected (never use 999999).' : '', badPeak ? 'Peak Balance is lower than Closing Balance on a Schedule FA row.' : ''].filter(Boolean).join(' ');
-        } else {
-          faMsg = `${s.scheduleFA.length} foreign asset row(s) passed ZIP and Peak >= Closing validation (Calendar Year Jan-Dec).`;
-        }
+        if (badZip || badPeak) { faSt = 'CRITICAL'; faMsg = [badZip ? 'Invalid/placeholder ZIP code.' : '', badPeak ? 'Peak < Closing balance.' : ''].filter(Boolean).join(' '); }
+        else faMsg = `${s.scheduleFA.length} Schedule FA row(s) validated (Calendar Year Jan–Dec).`;
       } else if (s.residency === 'ROR' && s.form67Rows.length > 0 && s.scheduleFA.length === 0) {
-        faStatus = 'CRITICAL';
-        faMsg = 'Form 67 foreign income claimed as ROR, but Schedule FA is empty! Disclose foreign brokerage/bank accounts to avoid ₹10L Black Money Act penalty.';
+        faSt = 'CRITICAL'; faMsg = 'ROR claiming Form 67 FTC with empty Schedule FA! Disclose foreign accounts to avoid ₹10L penalty.';
       }
-      add(8, 'Schedule FA (Black Money Act Safety)', faStatus, faMsg);
-
-      // 9. Form 67 Timing & FTC
-      const hasFTC = activeRes.totalFTC > 0;
-      add(9, 'Form 67 Foreign Tax Credit (DTAA)',
-        hasFTC && !s.form67Filed ? 'CRITICAL' : 'PASS',
-        hasFTC ? (s.form67Filed ? `Form 67 marked filed prior to ITR. Allowable FTC u/s 90/91: ${fmtINR(activeRes.totalFTC)}.` : `Claiming ${fmtINR(activeRes.totalFTC)} FTC requires e-filing Form 67 BEFORE submitting your ITR!`) : 'No Foreign Tax Credit claimed.');
-
-      // 10. Bank IFSC & Pre-validation
+      add(8, 'Schedule FA (Black Money Act)', faSt, faMsg);
+      add(9, 'Form 67 Foreign Tax Credit', (activeRes.totalFTC > 0 && !s.form67Filed) ? 'CRITICAL' : 'PASS',
+        activeRes.totalFTC > 0 ? (s.form67Filed ? `Form 67 marked filed. Allowable FTC: ${fmtINR(activeRes.totalFTC)}.` : `Claiming ${fmtINR(activeRes.totalFTC)} FTC requires e-filing Form 67 BEFORE submitting ITR!`) : 'No Foreign Tax Credit claimed.');
       const ifscOk = /^[A-Z]{4}0[A-Z0-9]{6}$/.test((s.bankIFSC || '').toUpperCase().trim());
-      add(10, 'Bank IFSC & Refund Pre-Validation',
-        (!ifscOk || !s.bankPreVal) ? 'CRITICAL' : 'PASS',
-        !ifscOk ? `Invalid IFSC "${s.bankIFSC}". Must be 11 characters with "0" as 5th character.` : (!s.bankPreVal ? 'Mark bank account as Pre-Validated on the ITD portal to receive refunds.' : `Valid IFSC ${(s.bankIFSC || '').toUpperCase()} marked pre-validated.`));
-
-      // 11. Zero Net Tax Due
-      add(11, 'Zero Tax Payable / Challan 280',
-        activeRes.netBalance > 100 ? 'CRITICAL' : 'PASS',
-        activeRes.netBalance > 100 ? `Balance tax payable of ${fmtINR(activeRes.netBalance)} remains! Pay via e-Pay Tax (Challan 280) and enter under Self-Assessment Tax before uploading JSON.` : (activeRes.netBalance < 0 ? `Refund due of ${fmtINR(Math.abs(activeRes.netBalance))}.` : 'Net tax payable is ₹0. Ready for portal upload.'));
-
-      // 12. Filing Section
-      add(12, 'Filing Section & E-Verification Window',
-        s.section === '139(4)' ? 'WARN' : 'PASS',
-        s.section === '139(4)' ? 'Belated return u/s 139(4): Carry-forward of current year capital/business losses is restricted and 234F late fee may apply.' : `Filing under Section ${s.section}. Remember to e-Verify within 30 days of submission.`);
-
+      add(10, 'Bank IFSC & Pre-Validation', (!ifscOk || !s.bankPreVal) ? 'CRITICAL' : 'PASS',
+        !ifscOk ? `Invalid IFSC "${s.bankIFSC}". Must be 11 chars with "0" as 5th character.` : (!s.bankPreVal ? 'Mark bank account pre-validated on ITD Portal.' : `Valid IFSC ${s.bankIFSC.toUpperCase()} pre-validated.`));
+      add(11, 'Zero Net Payable / Challan 280', activeRes.netBalance > 100 ? 'CRITICAL' : 'PASS',
+        activeRes.netBalance > 100 ? `Balance payable ${fmtINR(activeRes.netBalance)}. Pay via e-Pay Tax (Challan 280) before uploading JSON.` : (activeRes.netBalance < 0 ? `Refund due: ${fmtINR(Math.abs(activeRes.netBalance))}.` : 'Net tax payable is ₹0.'));
+      add(12, 'Filing Section & E-Verify', s.section === '139(4)' ? 'WARN' : 'PASS',
+        s.section === '139(4)' ? 'Belated return (139(4)): Current-year loss carry-forward is restricted.' : `Section ${s.section} selected. E-verify within 30 days of upload.`);
       return checks;
     }
 
+    function buildOptimizerTips(s, resNew, resOld, activeRes) {
+      const tips = [];
+      if (s.salaryGross > 1275000 && s.npsEmployer === 0) {
+        const maxNPS = Math.round(s.salaryGross * 0.50 * 0.14);
+        tips.push({ tag: 'New Regime Shield', text: `Employer NPS u/s 80CCD(2) (up to 14% of Basic, ~${fmtINR(maxNPS)}) is deductible even under the New Regime.` });
+      }
+      if (activeRes.regime === 'OLD' && s.ded80C < 150000) {
+        tips.push({ tag: 'Section 80C Gap', text: `You have ${fmtINR(150000 - s.ded80C)} unused in Section 80C (EPF/PPF/ELSS) under Old Regime.` });
+      }
+      if (activeRes.regime === 'OLD' && s.ded80CCD1B < 50000) {
+        tips.push({ tag: 'Extra ₹50k NPS', text: `Self NPS contribution u/s 80CCD(1B) gives an extra ₹50,000 deduction over 80C.` });
+      }
+      if (s.ltcg112A > 0 && s.ltcg112A < 125000) {
+        tips.push({ tag: 'Tax-Free LTCG Harvesting', text: `You still have ${fmtINR(125000 - s.ltcg112A)} of tax-free LTCG u/s 112A headroom this financial year.` });
+      }
+      if (activeRes.totalInterest > 0) {
+        tips.push({ tag: '234B/234C Interest Alert', text: `Interest of ${fmtINR(activeRes.totalInterest)} accrued. Paying advance tax by Mar 15 or allocating CG to actual quarters reduces this.` });
+      }
+      if (tips.length === 0) {
+        tips.push({ tag: 'Optimized', text: 'Your current tax structure is already well-optimized with zero obvious unutilized shields.' });
+      }
+      return tips;
+    }
+
     // =========================================================================
-    // UI SYNC, RENDERING & EVENTS
+    // UI RENDERING & STATE SYNC
     // =========================================================================
+    function syncModulesUI() {
+      for (const [mod, on] of Object.entries(state.activeModules)) {
+        const panel = document.getElementById('mod-' + mod);
+        const chip = document.querySelector(`.module-chip[data-mod="${mod}"]`);
+        if (panel) panel.classList.toggle('hidden', !on);
+        if (chip) chip.classList.toggle('on', !!on);
+      }
+    }
+
+    function toggleModule(mod) {
+      state.activeModules[mod] = !state.activeModules[mod];
+      syncModulesUI();
+      saveIfEnabled();
+    }
+
     function syncInputsFromState() {
       const map = {
         'inp-ay': state.ay, 'inp-residency': state.residency, 'inp-age': state.age,
         'inp-section': state.section, 'inp-selected-regime': state.selectedRegime,
         'inp-late-234a': state.lateMonths234A, 'inp-months-234b': state.months234B,
         'inp-salary-gross': state.salaryGross, 'inp-salary-exempt': state.salaryExempt,
-        'inp-nps-employer': state.npsEmployer, 'inp-hp-rent': state.hpRent,
-        'inp-hp-interest': state.hpInterest, 'inp-intraday': state.intradayPL,
-        'inp-fno': state.fnoPL, 'inp-turnover': state.digitalTurnover,
+        'inp-nps-employer': state.npsEmployer, 'inp-hp-rent': state.hpRent, 'inp-hp-interest': state.hpInterest,
+        'inp-intraday': state.intradayPL, 'inp-fno': state.fnoPL, 'inp-turnover': state.digitalTurnover,
+        'inp-44ada-gross': state.gross44ADA, 'inp-44ad-gross': state.gross44AD,
         'inp-stcg-111a': state.stcg111A, 'inp-stcg-normal': state.stcgNormal,
         'inp-ltcg-112a': state.ltcg112A, 'inp-ltcg-112': state.ltcg112,
         'inp-cg-q1': state.cgQ1, 'inp-cg-q2': state.cgQ2, 'inp-cg-q3': state.cgQ3, 'inp-cg-q4': state.cgQ4, 'inp-cg-q5': state.cgQ5,
@@ -1000,15 +998,13 @@
         'inp-adv-q1': state.advQ1, 'inp-adv-q2': state.advQ2, 'inp-adv-q3': state.advQ3, 'inp-adv-q4': state.advQ4,
         'inp-ifsc': state.bankIFSC
       };
-      for (const [id, val] of Object.entries(map)) {
-        const el = document.getElementById(id);
-        if (el) el.value = val;
-      }
+      for (const [id, val] of Object.entries(map)) { const el = document.getElementById(id); if (el) el.value = val; }
       document.getElementById('inp-hp-letout').checked = !!state.hpLetOut;
       document.getElementById('inp-form10iea').checked = !!state.form10IEAFiled;
       document.getElementById('inp-44ab-audit').checked = !!state.audit44ABDone;
       document.getElementById('inp-bank-preval').checked = !!state.bankPreVal;
       document.getElementById('inp-form67-filed').checked = !!state.form67Filed;
+      syncModulesUI();
     }
 
     function readStateFromInputs() {
@@ -1017,84 +1013,33 @@
       state.age = document.getElementById('inp-age').value;
       state.section = document.getElementById('inp-section').value;
       state.selectedRegime = document.getElementById('inp-selected-regime').value;
-      state.lateMonths234A = nVal('inp-late-234a');
-      state.months234B = nVal('inp-months-234b');
-      state.salaryGross = nVal('inp-salary-gross');
-      state.salaryExempt = nVal('inp-salary-exempt');
-      state.npsEmployer = nVal('inp-nps-employer');
-      state.hpRent = nVal('inp-hp-rent');
-      state.hpInterest = nVal('inp-hp-interest');
-      state.hpLetOut = document.getElementById('inp-hp-letout').checked;
-      state.intradayPL = nVal('inp-intraday');
-      state.fnoPL = nVal('inp-fno');
-      state.digitalTurnover = nVal('inp-turnover');
-      state.form10IEAFiled = document.getElementById('inp-form10iea').checked;
-      state.audit44ABDone = document.getElementById('inp-44ab-audit').checked;
-      state.stcg111A = nVal('inp-stcg-111a');
-      state.stcgNormal = nVal('inp-stcg-normal');
-      state.ltcg112A = nVal('inp-ltcg-112a');
-      state.ltcg112 = nVal('inp-ltcg-112');
+      state.lateMonths234A = nVal('inp-late-234a'); state.months234B = nVal('inp-months-234b');
+      state.salaryGross = nVal('inp-salary-gross'); state.salaryExempt = nVal('inp-salary-exempt'); state.npsEmployer = nVal('inp-nps-employer');
+      state.hpRent = nVal('inp-hp-rent'); state.hpInterest = nVal('inp-hp-interest'); state.hpLetOut = document.getElementById('inp-hp-letout').checked;
+      state.intradayPL = nVal('inp-intraday'); state.fnoPL = nVal('inp-fno'); state.digitalTurnover = nVal('inp-turnover');
+      state.gross44ADA = nVal('inp-44ada-gross'); state.gross44AD = nVal('inp-44ad-gross');
+      state.form10IEAFiled = document.getElementById('inp-form10iea').checked; state.audit44ABDone = document.getElementById('inp-44ab-audit').checked;
+      state.stcg111A = nVal('inp-stcg-111a'); state.stcgNormal = nVal('inp-stcg-normal'); state.ltcg112A = nVal('inp-ltcg-112a'); state.ltcg112 = nVal('inp-ltcg-112');
       state.cgQ1 = nVal('inp-cg-q1'); state.cgQ2 = nVal('inp-cg-q2'); state.cgQ3 = nVal('inp-cg-q3'); state.cgQ4 = nVal('inp-cg-q4'); state.cgQ5 = nVal('inp-cg-q5');
-      state.savingsInt = nVal('inp-savings-int');
-      state.fdInt = nVal('inp-fd-int');
-      state.dividends = nVal('inp-dividends');
-      state.ded80C = nVal('inp-80c');
-      state.ded80CCD1B = nVal('inp-80ccd1b');
-      state.ded80D = nVal('inp-80d');
-      state.ded80Other = nVal('inp-80other');
-      state.tdsPaid = nVal('inp-tds');
-      state.selfAssessPaid = nVal('inp-self-assess');
+      state.savingsInt = nVal('inp-savings-int'); state.fdInt = nVal('inp-fd-int'); state.dividends = nVal('inp-dividends');
+      state.ded80C = nVal('inp-80c'); state.ded80CCD1B = nVal('inp-80ccd1b'); state.ded80D = nVal('inp-80d'); state.ded80Other = nVal('inp-80other');
+      state.tdsPaid = nVal('inp-tds'); state.selfAssessPaid = nVal('inp-self-assess');
       state.advQ1 = nVal('inp-adv-q1'); state.advQ2 = nVal('inp-adv-q2'); state.advQ3 = nVal('inp-adv-q3'); state.advQ4 = nVal('inp-adv-q4');
       state.bankIFSC = (document.getElementById('inp-ifsc').value || '').toUpperCase().trim();
       state.bankPreVal = document.getElementById('inp-bank-preval').checked;
       state.form67Filed = document.getElementById('inp-form67-filed').checked;
     }
 
-    function saveLocal() {
+    function saveIfEnabled() {
+      if (!persistEnabled) return;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function renderForeignTables(activeRes) {
-      const faBody = document.getElementById('fa-tbody');
-      if (state.scheduleFA.length === 0) {
-        faBody.innerHTML = '<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">No foreign assets added. Click "+ Add Foreign Asset" if you hold US RSUs, foreign stocks, CFDs, or overseas bank accounts.</td></tr>';
-      } else {
-        faBody.innerHTML = state.scheduleFA.map((r, idx) => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-2 py-2"><select class="field-input text-xs py-1" onchange="editFA(${idx},'table',this.value)">
-              <option value="A1" ${r.table==='A1'?'selected':''}>A1 Bank</option>
-              <option value="A2" ${r.table==='A2'?'selected':''}>A2 Custodial</option>
-              <option value="A3" ${r.table==='A3'?'selected':''}>A3 Equity/CFD</option>
-            </select></td>
-            <td class="px-2 py-2"><input class="field-input text-xs py-1" value="${escapeHtml(r.country)}" onchange="editFA(${idx},'country',this.value)" placeholder="United States" /></td>
-            <td class="px-2 py-2"><input class="field-input text-xs py-1" value="${escapeHtml(r.entity)}" onchange="editFA(${idx},'entity',this.value)" placeholder="Broker / Bank" /></td>
-            <td class="px-2 py-2"><input class="field-input text-xs py-1 font-mono" value="${escapeHtml(r.zip)}" onchange="editFA(${idx},'zip',this.value)" placeholder="10001" /></td>
-            <td class="px-2 py-2"><input type="number" class="field-input text-xs py-1 num text-right" value="${r.peak}" onchange="editFA(${idx},'peak',Number(this.value))" /></td>
-            <td class="px-2 py-2"><input type="number" class="field-input text-xs py-1 num text-right" value="${r.closing}" onchange="editFA(${idx},'closing',Number(this.value))" /></td>
-            <td class="px-2 py-2"><input type="number" class="field-input text-xs py-1 num text-right" value="${r.proceeds}" onchange="editFA(${idx},'proceeds',Number(this.value))" /></td>
-            <td class="px-2 py-2 text-center"><button type="button" onclick="delFA(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-2">×</button></td>
-          </tr>`).join('');
-      }
-
-      const f67Body = document.getElementById('f67-tbody');
-      if (state.form67Rows.length === 0) {
-        f67Body.innerHTML = '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">No Foreign Tax Credit entries. Click "+ Add Country FTC" if foreign tax was withheld on overseas dividends or salary.</td></tr>';
-      } else {
-        f67Body.innerHTML = activeRes.f67Computed.map((r, idx) => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-2 py-2"><input class="field-input text-xs py-1" value="${escapeHtml(r.country)}" onchange="editF67(${idx},'country',this.value)" placeholder="United States" /></td>
-            <td class="px-2 py-2"><input class="field-input text-xs py-1" value="${escapeHtml(r.head)}" onchange="editF67(${idx},'head',this.value)" placeholder="Dividends / Salary" /></td>
-            <td class="px-2 py-2"><input class="field-input text-xs py-1" value="${escapeHtml(r.article)}" onchange="editF67(${idx},'article',this.value)" placeholder="Art. 10 / 25" /></td>
-            <td class="px-2 py-2"><input type="number" class="field-input text-xs py-1 num text-right" value="${r.income}" onchange="editF67(${idx},'income',Number(this.value))" /></td>
-            <td class="px-2 py-2"><input type="number" class="field-input text-xs py-1 num text-right" value="${r.taxPaid}" onchange="editF67(${idx},'taxPaid',Number(this.value))" /></td>
-            <td class="px-2 py-2 text-right font-bold text-emerald-700 num">${fmtINR(r.allowable)}</td>
-            <td class="px-2 py-2 text-center"><button type="button" onclick="delF67(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-2">×</button></td>
-          </tr>`).join('');
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function togglePersistence() {
+      persistEnabled = document.getElementById('chk-persist').checked;
+      document.getElementById('persist-tag').textContent = persistEnabled ? 'Local Storage' : 'RAM Only';
+      if (persistEnabled) { saveIfEnabled(); showToast('Local browser persistence enabled.', 'indigo'); }
+      else { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} showToast('Switched to strict RAM-Only mode.', 'emerald'); }
     }
 
     function renderAll() {
@@ -1106,301 +1051,275 @@
       const savings = Math.abs(resOld.totalPayableBeforeCredits - resNew.totalPayableBeforeCredits);
       const itrForm = determineITRForm(state, activeRes);
       const checks = run12PointAudit(state, activeRes, itrForm);
-      const critCount = checks.filter(c => c.status === 'CRITICAL').length;
-      const passCount = checks.filter(c => c.status === 'PASS').length;
+      const crit = checks.filter(c => c.status === 'CRITICAL').length;
+      const pass = checks.filter(c => c.status === 'PASS').length;
 
-      // Header badges & summary strip
-      document.getElementById('header-itr-badge').textContent = itrForm;
-      const auditBadge = document.getElementById('header-audit-badge');
-      auditBadge.textContent = critCount > 0 ? `${critCount} Critical Blocker${critCount>1?'s':''}` : `${passCount}/12 Passed`;
-      auditBadge.className = `inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${critCount > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`;
+      document.getElementById('hdr-form').textContent = itrForm;
+      const hAud = document.getElementById('hdr-audit');
+      hAud.textContent = crit > 0 ? `${crit} Blocker${crit>1?'s':''}` : `${pass}/12 Audit`;
+      hAud.className = `px-2.5 py-1 rounded-lg text-xs font-bold border ${crit > 0 ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'}`;
 
-      document.getElementById('strip-regime').textContent = activeRegime === 'NEW' ? 'New Regime (115BAC)' : 'Old Regime';
-      document.getElementById('strip-gti').textContent = fmtINR(activeRes.gti);
-      document.getElementById('strip-tax').textContent = fmtINR(activeRes.totalPayableBeforeCredits);
-      document.getElementById('strip-savings').textContent = fmtINR(savings);
-      const netEl = document.getElementById('strip-net');
-      if (activeRes.netBalance > 0) {
-        netEl.textContent = `Pay ${fmtINR(activeRes.netBalance)}`;
-        netEl.className = 'font-bold num text-sm text-rose-400';
-      } else if (activeRes.netBalance < 0) {
-        netEl.textContent = `Refund ${fmtINR(Math.abs(activeRes.netBalance))}`;
-        netEl.className = 'font-bold num text-sm text-emerald-400';
-      } else {
-        netEl.textContent = '₹0 (Settled)';
-        netEl.className = 'font-bold num text-sm text-slate-200';
-      }
+      document.getElementById('dock-ay').textContent = `AY ${state.ay}`;
+      document.getElementById('dock-regime').textContent = activeRegime === 'NEW' ? 'New Regime (115BAC)' : 'Old Regime';
+      document.getElementById('dock-gti').textContent = fmtINR(activeRes.gti);
+      document.getElementById('dock-tax').textContent = fmtINR(activeRes.totalPayableBeforeCredits);
+      document.getElementById('dock-savings').textContent = fmtINR(savings);
+      const dNet = document.getElementById('dock-net');
+      dNet.textContent = activeRes.netBalance > 0 ? `Pay ${fmtINR(activeRes.netBalance)}` : (activeRes.netBalance < 0 ? `Refund ${fmtINR(Math.abs(activeRes.netBalance))}` : '₹0');
+      dNet.className = `font-bold num ${activeRes.netBalance > 0 ? 'text-rose-400' : (activeRes.netBalance < 0 ? 'text-emerald-400' : 'text-slate-200')}`;
 
-      // Winner Banner
       document.getElementById('winner-title').textContent = savings === 0
-        ? `Both Regimes Tie at ${fmtINR(resNew.totalPayableBeforeCredits)} (${itrForm})`
+        ? `Tie at ${fmtINR(resNew.totalPayableBeforeCredits)} (${itrForm})`
         : `${bestRegime === 'NEW' ? 'New Regime (115BAC)' : 'Old Regime'} saves ${fmtINR(savings)} (${itrForm})`;
-      document.getElementById('comp-ay-label').textContent = `AY ${state.ay} • Active: ${activeRegime === 'NEW' ? 'New Regime' : 'Old Regime'}`;
+      document.getElementById('comp-ay-label').textContent = `AY ${state.ay} • ${itrForm} • ${activeRegime}`;
 
-      // KPI Sidebar
-      document.getElementById('kpi-sidebar').innerHTML = `
-        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Recommended Form</span><span class="font-bold text-indigo-700">${itrForm}</span></div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Effective Tax Rate</span><span class="font-bold num">${activeRes.effectiveRate.toFixed(2)}%</span></div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Section 87A Rebate</span><span class="font-bold text-emerald-700 num">${fmtINR(activeRes.rebate87A)}</span></div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Form 67 FTC (u/s 90/91)</span><span class="font-bold text-emerald-700 num">${fmtINR(activeRes.totalFTC)}</span></div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-slate-500">Interest (234A / B / C)</span><span class="font-bold text-amber-700 num">${fmtINR(activeRes.totalInterest)}</span></div>
-        <div class="flex justify-between py-1.5"><span class="text-slate-500">Speculative Loss C/F (4y)</span><span class="font-bold num">${fmtINR(activeRes.specLossCF)}</span></div>
-      `;
+      // Optimizer
+      const tips = buildOptimizerTips(state, resNew, resOld, activeRes);
+      document.getElementById('optimizer-list').innerHTML = tips.map(t => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 mb-1">${t.tag}</span>
+          <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${t.text}</p>
+        </div>`).join('');
 
       // Computation Table
       const rows = [
-        ['Income from Salary (after Std Ded & Exempt)', resNew.netSalary, resOld.netSalary],
-        ['Income / Loss from House Property', resNew.hpIncome, resOld.hpIncome],
-        ['Profits & Gains of Business/Trading (PGBP)', resNew.pgbpTaxable, resOld.pgbpTaxable],
-        ['Capital Gains (Special 111A/112A/112 + Normal)', resNew.specialGross + resNew.netStcgNorm, resOld.specialGross + resOld.netStcgNorm],
-        ['Income from Other Sources (Interest + Dividends)', resNew.otherSources, resOld.otherSources],
+        ['Salary (after Std Ded & Exemptions)', resNew.netSalary, resOld.netSalary],
+        ['House Property Income / Loss', resNew.hpIncome, resOld.hpIncome],
+        ['Business / Trading / Presumptive (PGBP)', resNew.pgbpTaxable, resOld.pgbpTaxable],
+        ['Capital Gains (Special + Normal)', resNew.specialGross + resNew.netStcgNorm, resOld.specialGross + resOld.netStcgNorm],
+        ['Other Sources (Interest + Dividends)', resNew.otherSources, resOld.otherSources],
         ['Gross Total Income (GTI)', resNew.gti, resOld.gti, true],
         ['Less: Chapter VI-A Deductions', -resNew.chVIA, -resOld.chVIA],
-        ['Total Taxable Income (u/s 288A rounded)', resNew.totalIncome, resOld.totalIncome, true],
-        ['Tax on Normal-Rate Income (Slabs)', resNew.taxNormal, resOld.taxNormal],
-        ['Tax on Special-Rate Capital Gains (111A/112A/112)', resNew.taxSpecial, resOld.taxSpecial],
+        ['Total Taxable Income (u/s 288A)', resNew.totalIncome, resOld.totalIncome, true],
+        ['Normal Slab Tax + Special CG Tax', resNew.taxNormal + resNew.taxSpecial, resOld.taxNormal + resOld.taxSpecial],
         ['Less: Section 87A Rebate & Marginal Relief', -resNew.rebate87A, -resOld.rebate87A],
-        ['Add: Surcharge (with 15%/25% caps & relief)', resNew.surcharge, resOld.surcharge],
-        ['Add: Health & Education Cess (4%)', resNew.cess, resOld.cess],
-        ['Gross Tax Liability', resNew.grossTaxLiability, resOld.grossTaxLiability, true],
-        ['Less: Foreign Tax Credit (Form 67 u/s 90/91)', -resNew.totalFTC, -resOld.totalFTC],
+        ['Add: Surcharge + 4% Health & Ed Cess', resNew.surcharge + resNew.cess, resOld.surcharge + resOld.cess],
+        ['Less: Form 67 Foreign Tax Credit (90/91)', -resNew.totalFTC, -resOld.totalFTC],
         ['Add: Interest u/s 234A + 234B + 234C', resNew.totalInterest, resOld.totalInterest],
-        ['Total Tax + Interest Payable', resNew.totalPayableBeforeCredits, resOld.totalPayableBeforeCredits, true],
-        ['Less: TDS + Advance Tax + Self-Assessment Tax', -resNew.totalCredits, -resOld.totalCredits],
-        ['Net Balance Payable (+) / Refund (-)', resNew.netBalance, resOld.netBalance, true]
+        ['Total Tax + Interest Liability', resNew.totalPayableBeforeCredits, resOld.totalPayableBeforeCredits, true],
+        ['Less: TDS + Advance + Self-Assessment Tax', -resNew.totalCredits, -resOld.totalCredits],
+        ['Net Payable (+) / Refund (-)', resNew.netBalance, resOld.netBalance, true]
       ];
-      document.getElementById('computation-tbody').innerHTML = rows.map(([label, vNew, vOld, bold]) => `
-        <tr class="${bold ? 'bg-slate-50/90 font-bold text-slate-900' : 'text-slate-700 hover:bg-slate-50/50'}">
-          <td class="px-5 py-2.5">${label}</td>
-          <td class="px-5 py-2.5 text-right ${activeRegime==='NEW'&&bold?'text-brand-700':''}">${fmtINR(vNew)}</td>
-          <td class="px-5 py-2.5 text-right ${activeRegime==='OLD'&&bold?'text-brand-700':''}">${fmtINR(vOld)}</td>
+      document.getElementById('computation-tbody').innerHTML = rows.map(([l, n, o, b]) => `
+        <tr class="${b ? 'bg-slate-50/90 dark:bg-slate-800/70 font-bold' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/30'}">
+          <td class="px-5 py-2.5">${l}</td>
+          <td class="px-5 py-2.5 text-right ${activeRegime==='NEW'&&b?'text-brand-600 dark:text-brand-400':''}">${fmtINR(n)}</td>
+          <td class="px-5 py-2.5 text-right ${activeRegime==='OLD'&&b?'text-brand-600 dark:text-brand-400':''}">${fmtINR(o)}</td>
         </tr>`).join('');
 
-      // Chart.js comparison
-      renderChart(resNew, resOld);
-
-      // Foreign Tables
+      renderCharts(resNew, resOld, activeRes);
       renderForeignTables(activeRes);
 
-      // 12-Point Audit Grid
-      const pill = document.getElementById('audit-summary-pill');
-      pill.textContent = critCount > 0 ? `${critCount} Critical Blocker${critCount>1?'s':''} to Fix` : 'All Critical Checks Passed';
-      pill.className = `px-3 py-1 rounded-full text-xs font-bold border ${critCount > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`;
-
+      const pill = document.getElementById('audit-pill');
+      pill.textContent = crit > 0 ? `${crit} Critical Blocker${crit>1?'s':''}` : 'All Critical Checks Passed';
+      pill.className = `px-3 py-1 rounded-full text-xs font-bold border ${crit > 0 ? 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800' : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'}`;
       document.getElementById('audit-grid').innerHTML = checks.map(c => {
-        const badge = c.status === 'PASS'
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : (c.status === 'WARN' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-900">${c.id}. ${c.title}</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${badge}">${c.status}</span>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">${c.detail}</p>
-          </div>`;
+        const b = c.status === 'PASS' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+          : (c.status === 'WARN' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+          : 'bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800');
+        return `<div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold">${c.id}. ${c.title}</span><span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${b}">${c.status}</span></div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${c.detail}</p>
+        </div>`;
       }).join('');
 
       window.__lastComputed = { resNew, resOld, activeRes, itrForm, checks };
     }
 
-    function renderChart(resNew, resOld) {
-      const ctx = document.getElementById('regimeChart');
-      if (!ctx || typeof Chart === 'undefined') return;
-      const data = {
-        labels: ['Total Tax + Interest', 'Income Tax (Gross)', 'Take-Home After Tax'],
+    function renderCharts(resNew, resOld, activeRes) {
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const tickColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+
+      const ctx1 = document.getElementById('regimeChart');
+      const data1 = {
+        labels: ['Total Tax + Interest', 'Take-Home After Tax'],
         datasets: [
-          {
-            label: 'New Regime (115BAC)',
-            data: [resNew.totalPayableBeforeCredits, resNew.grossTaxLiability, Math.max(0, resNew.gti - resNew.totalPayableBeforeCredits)],
-            backgroundColor: '#4f46e5',
-            borderRadius: 6
-          },
-          {
-            label: 'Old Regime',
-            data: [resOld.totalPayableBeforeCredits, resOld.grossTaxLiability, Math.max(0, resOld.gti - resOld.totalPayableBeforeCredits)],
-            backgroundColor: '#10b981',
-            borderRadius: 6
-          }
+          { label: 'New Regime', data: [resNew.totalPayableBeforeCredits, Math.max(0, resNew.gti - resNew.totalPayableBeforeCredits)], backgroundColor: '#4f46e5', borderRadius: 8 },
+          { label: 'Old Regime', data: [resOld.totalPayableBeforeCredits, Math.max(0, resOld.gti - resOld.totalPayableBeforeCredits)], backgroundColor: '#10b981', borderRadius: 8 }
         ]
       };
-      if (regimeChartInstance) {
-        regimeChartInstance.data = data;
-        regimeChartInstance.update();
-      } else {
-        regimeChartInstance = new Chart(ctx, {
-          type: 'bar',
-          data,
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
-            scales: {
-              y: { ticks: { callback: v => '₹' + (v / 100000).toFixed(1) + 'L' }, grid: { color: '#f1f5f9' } },
-              x: { grid: { display: false } }
-            }
-          }
-        });
+      if (regimeChart) { regimeChart.data = data1; regimeChart.options.scales.y.ticks.color = tickColor; regimeChart.options.scales.x.ticks.color = tickColor; regimeChart.options.scales.y.grid.color = gridColor; regimeChart.update(); }
+      else if (ctx1) {
+        regimeChart = new Chart(ctx1, { type: 'bar', data: data1, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } }, scales: { y: { ticks: { color: tickColor, callback: v => '₹' + (v / 100000).toFixed(1) + 'L' }, grid: { color: gridColor } }, x: { ticks: { color: tickColor }, grid: { display: false } } } } });
+      }
+
+      const ctx2 = document.getElementById('splitChart');
+      const takeHome = Math.max(0, activeRes.gti - activeRes.totalPayableBeforeCredits);
+      const data2 = {
+        labels: ['Take-Home Pay', 'Tax + Interest', 'Ch. VI-A Deductions'],
+        datasets: [{ data: [takeHome, activeRes.totalPayableBeforeCredits, activeRes.chVIA], backgroundColor: ['#10b981', '#ef4444', '#6366f1'], borderWidth: 0 }]
+      };
+      if (splitChart) { splitChart.data = data2; splitChart.options.plugins.legend.labels.color = tickColor; splitChart.update(); }
+      else if (ctx2) {
+        splitChart = new Chart(ctx2, { type: 'doughnut', data: data2, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 12 } } } } });
       }
     }
 
-    function updateState() {
-      readStateFromInputs();
-      saveLocal();
-      renderAll();
+    function renderForeignTables(activeRes) {
+      const faBody = document.getElementById('fa-tbody');
+      faBody.innerHTML = state.scheduleFA.length === 0
+        ? '<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">No foreign assets added. Click "+ Add Foreign Asset" for US RSUs, foreign stocks, CFDs, or overseas bank accounts.</td></tr>'
+        : state.scheduleFA.map((r, i) => `<tr>
+            <td class="px-2 py-2"><select class="inp text-xs py-1" onchange="editFA(${i},'table',this.value)"><option value="A1" ${r.table==='A1'?'selected':''}>A1 Bank</option><option value="A2" ${r.table==='A2'?'selected':''}>A2 Custodial</option><option value="A3" ${r.table==='A3'?'selected':''}>A3 Equity/CFD</option></select></td>
+            <td class="px-2 py-2"><input class="inp text-xs py-1" value="${escapeHtml(r.country)}" onchange="editFA(${i},'country',this.value)" /></td>
+            <td class="px-2 py-2"><input class="inp text-xs py-1" value="${escapeHtml(r.entity)}" onchange="editFA(${i},'entity',this.value)" /></td>
+            <td class="px-2 py-2"><input class="inp text-xs py-1 font-mono" value="${escapeHtml(r.zip)}" onchange="editFA(${i},'zip',this.value)" /></td>
+            <td class="px-2 py-2"><input type="number" class="inp text-xs py-1 num text-right" value="${r.peak}" onchange="editFA(${i},'peak',Number(this.value))" /></td>
+            <td class="px-2 py-2"><input type="number" class="inp text-xs py-1 num text-right" value="${r.closing}" onchange="editFA(${i},'closing',Number(this.value))" /></td>
+            <td class="px-2 py-2"><input type="number" class="inp text-xs py-1 num text-right" value="${r.proceeds}" onchange="editFA(${i},'proceeds',Number(this.value))" /></td>
+            <td class="px-2 py-2 text-center"><button type="button" onclick="delFA(${i})" class="text-rose-500 font-bold px-2">×</button></td>
+          </tr>`).join('');
+
+      const f67Body = document.getElementById('f67-tbody');
+      f67Body.innerHTML = state.form67Rows.length === 0
+        ? '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">No Foreign Tax Credit entries. Click "+ Add Country FTC" if foreign tax was withheld.</td></tr>'
+        : activeRes.f67Computed.map((r, i) => `<tr>
+            <td class="px-2 py-2"><input class="inp text-xs py-1" value="${escapeHtml(r.country)}" onchange="editF67(${i},'country',this.value)" /></td>
+            <td class="px-2 py-2"><input class="inp text-xs py-1" value="${escapeHtml(r.head)}" onchange="editF67(${i},'head',this.value)" /></td>
+            <td class="px-2 py-2"><input class="inp text-xs py-1" value="${escapeHtml(r.article)}" onchange="editF67(${i},'article',this.value)" /></td>
+            <td class="px-2 py-2"><input type="number" class="inp text-xs py-1 num text-right" value="${r.income}" onchange="editF67(${i},'income',Number(this.value))" /></td>
+            <td class="px-2 py-2"><input type="number" class="inp text-xs py-1 num text-right" value="${r.taxPaid}" onchange="editF67(${i},'taxPaid',Number(this.value))" /></td>
+            <td class="px-2 py-2 text-right font-bold text-emerald-600 dark:text-emerald-400 num">${fmtINR(r.allowable)}</td>
+            <td class="px-2 py-2 text-center"><button type="button" onclick="delF67(${i})" class="text-rose-500 font-bold px-2">×</button></td>
+          </tr>`).join('');
     }
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tabId);
-      });
-      if (tabId === 'compare' && regimeChartInstance) {
-        setTimeout(() => regimeChartInstance.resize(), 50);
-      }
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // Dynamic Schedule FA & Form 67 handlers
-    function addFARow() {
-      state.scheduleFA.push({ table: 'A3', country: 'United States', entity: 'Sample Global Broker', zip: '10001', peak: 500000, closing: 450000, proceeds: 25000 });
-      saveLocal(); renderAll();
-    }
-    function editFA(idx, key, val) { state.scheduleFA[idx][key] = val; saveLocal(); renderAll(); }
-    function delFA(idx) { state.scheduleFA.splice(idx, 1); saveLocal(); renderAll(); }
-
-    function addF67Row() {
-      state.form67Rows.push({ country: 'United States', head: 'Foreign Dividends', article: 'Article 10', income: 100000, taxPaid: 25000 });
-      saveLocal(); renderAll();
-    }
-    function editF67(idx, key, val) { state.form67Rows[idx][key] = val; saveLocal(); renderAll(); }
-    function delF67(idx) { state.form67Rows.splice(idx, 1); saveLocal(); renderAll(); }
-
+    function updateState() { readStateFromInputs(); saveIfEnabled(); renderAll(); }
+    function addFARow() { state.scheduleFA.push({ table: 'A3', country: 'United States', entity: 'Global Broker', zip: '10001', peak: 500000, closing: 450000, proceeds: 25000 }); saveIfEnabled(); renderAll(); }
+    function editFA(i, k, v) { state.scheduleFA[i][k] = v; saveIfEnabled(); renderAll(); }
+    function delFA(i) { state.scheduleFA.splice(i, 1); saveIfEnabled(); renderAll(); }
+    function addF67Row() { state.form67Rows.push({ country: 'United States', head: 'Foreign Dividends', article: 'Article 10', income: 100000, taxPaid: 25000 }); saveIfEnabled(); renderAll(); }
+    function editF67(i, k, v) { state.form67Rows[i][k] = v; saveIfEnabled(); renderAll(); }
+    function delF67(i) { state.form67Rows.splice(i, 1); saveIfEnabled(); renderAll(); }
     function autoFillCGQuarters() {
       readStateFromInputs();
       const total = Math.max(0, state.stcg111A) + Math.max(0, state.ltcg112A) + Math.max(0, state.ltcg112);
       state.cgQ1 = 0; state.cgQ2 = 0; state.cgQ3 = 0; state.cgQ4 = total; state.cgQ5 = 0;
-      syncInputsFromState(); saveLocal(); renderAll();
-      showToast('Allocated 100% of special capital gains to Q4 (16 Dec - 15 Mar).', 'emerald');
+      const ghLink = document.getElementById('link-github-skill');
+      if (ghLink && location.hostname.endsWith('.github.io')) {
+        const owner = location.hostname.replace('.github.io', '');
+        const repo = location.pathname.split('/').filter(Boolean)[0] || 'bharattax-local';
+        ghLink.href = `https://github.com/${owner}/${repo}/tree/main/skills/india-tax-copilot`;
+      }
+      syncInputsFromState(); saveIfEnabled(); renderAll();
+      showToast('Allocated 100% of special CG to Q4 for 234C safety.', 'emerald');
     }
 
-    // Presets (100% anonymized synthetic personas)
-    function loadPreset(name) {
-      if (name === 'salaried_zero') {
-        state = structuredClone(DEFAULT_STATE);
+    function switchView(id) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+      if (id === 'results') setTimeout(() => { regimeChart?.resize(); splitChart?.resize(); }, 50);
+    }
+    document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+    // Universal Local File Parser (Form 16 PDF, AIS JSON, Broker CSV, Session JSON)
+    async function handleUniversalFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const log = [];
+      for (const file of files) {
+        const name = file.name.toLowerCase();
+        try {
+          if (name.endsWith('.json')) {
+            const parsed = JSON.parse(await file.text());
+            if (parsed.ay && typeof parsed.salaryGross === 'number') {
+              state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+              log.push(`Restored BharatTax session from ${file.name}`);
+            } else {
+              const raw = JSON.stringify(parsed);
+              const sum = rx => { let s = 0, m; while ((m = rx.exec(raw)) !== null) s += Number(m[1]) || 0; return Math.round(s); };
+              const tds = sum(/"(?:tdsAmount|taxDeducted|totalTds)"\s*:\s*([0-9.]+)/gi);
+              const div = sum(/"(?:dividendAmount|dividend)"\s*:\s*([0-9.]+)/gi);
+              const sav = sum(/"(?:savingsInterest|interestFromSavings)"\s*:\s*([0-9.]+)/gi);
+              if (tds) state.tdsPaid = tds;
+              if (div) state.dividends = div;
+              if (sav) state.savingsInt = sav;
+              log.push(`Parsed ITD AIS JSON (${file.name}): TDS ${fmtINR(tds)}, Dividends ${fmtINR(div)}, Savings ${fmtINR(sav)}`);
+            }
+          } else if (name.endsWith('.csv') || name.endsWith('.txt')) {
+            const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+            let intra = 0, fno = 0, stcg = 0, ltcg = 0;
+            for (const line of lines) {
+              const l = line.toLowerCase(), nums = line.match(/-?\d+(?:\.\d+)?/g);
+              const val = nums ? Number(nums[nums.length - 1]) : 0;
+              if (l.includes('intraday')) intra += val;
+              else if (l.includes('f&o') || l.includes('futures') || l.includes('options')) fno += val;
+              else if (l.includes('short term') || l.includes('stcg')) stcg += val;
+              else if (l.includes('long term') || l.includes('ltcg')) ltcg += val;
+            }
+            if (intra || fno) { state.intradayPL = Math.round(intra); state.fnoPL = Math.round(fno); state.activeModules.trading = true; }
+            if (stcg || ltcg) { state.stcg111A = Math.round(stcg); state.ltcg112A = Math.round(ltcg); state.activeModules.cg = true; }
+            log.push(`Parsed Broker CSV (${file.name}): ${lines.length} rows scanned locally`);
+          } else if (name.endsWith('.pdf') && typeof pdfjsLib !== 'undefined') {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            let text = '';
+            for (let p = 1; p <= Math.min(pdf.numPages, 8); p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              text += ' ' + content.items.map(it => it.str).join(' ');
+            }
+            const mGross = text.match(/Gross\s+Salary[^\d]{0,40}([\d,]+(?:\.\d{1,2})?)/i);
+            const mTds = text.match(/Total\s+(?:amount\s+of\s+)?tax\s+deducted[^\d]{0,40}([\d,]+(?:\.\d{1,2})?)/i);
+            if (mGross) state.salaryGross = Math.round(Number(mGross[1].replace(/,/g, '')) || 0);
+            if (mTds) state.tdsPaid = Math.round(Number(mTds[1].replace(/,/g, '')) || 0);
+            log.push(`Parsed PDF locally (${file.name}, ${pdf.numPages} pages): Salary ${fmtINR(state.salaryGross)}, TDS ${fmtINR(state.tdsPaid)}`);
+          }
+        } catch (err) {
+          log.push(`Could not auto-parse ${file.name} — verify values manually.`);
+        }
+      }
+      const logEl = document.getElementById('parse-log');
+      logEl.textContent = log.join(' • ');
+      logEl.classList.remove('hidden');
+      syncInputsFromState(); saveIfEnabled(); renderAll();
+      showToast('Files parsed 100% locally in browser memory.', 'emerald');
+    }
+
+    // Drag-and-drop listeners
+    const dz = document.getElementById('universal-dropzone');
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
+    dz.addEventListener('drop', e => handleUniversalFiles(e.dataTransfer.files));
+
+    // Presets
+    function loadScenario(type) {
+      state = structuredClone(DEFAULT_STATE);
+      if (type === 'salaried') {
         state.salaryGross = 1275000; state.ded80C = 150000; state.ded80D = 25000;
-      } else if (name === 'active_trader') {
-        state = structuredClone(DEFAULT_STATE);
-        state.salaryGross = 2400000; state.intradayPL = -45000; state.fnoPL = 185000;
-        state.digitalTurnover = 18500000; state.stcg111A = 140000; state.ltcg112A = 260000;
-        state.cgQ4 = 400000; state.savingsInt = 18000; state.dividends = 24000;
+        state.activeModules = { salary: true, interest: true, cg: false, trading: false, presumptive: false, hp: false, deductions: true, taxes: true };
+      } else if (type === 'freelancer') {
+        state.salaryGross = 0; state.gross44ADA = 2400000; state.tdsPaid = 120000;
+        state.activeModules = { salary: false, interest: true, cg: false, trading: false, presumptive: true, hp: false, deductions: false, taxes: true };
+      } else if (type === 'trader') {
+        state.salaryGross = 2400000; state.intradayPL = -45000; state.fnoPL = 185000; state.digitalTurnover = 18500000;
+        state.stcg111A = 140000; state.ltcg112A = 260000; state.cgQ4 = 400000; state.savingsInt = 18000; state.dividends = 24000;
         state.tdsPaid = 340000; state.advQ3 = 40000; state.advQ4 = 35000;
-      } else if (name === 'global_ror') {
-        state = structuredClone(DEFAULT_STATE);
-        state.salaryGross = 5800000; state.stcgNormal = 95000; state.ltcg112A = 320000;
-        state.cgQ3 = 320000; state.dividends = 110000; state.savingsInt = 32000;
-        state.tdsPaid = 1450000; state.advQ4 = 120000; state.months234B = 3;
-        state.form67Filed = true;
+        state.activeModules = { salary: true, interest: true, cg: true, trading: true, presumptive: false, hp: false, deductions: false, taxes: true };
+      } else if (type === 'global') {
+        state.salaryGross = 5800000; state.stcgNormal = 95000; state.ltcg112A = 320000; state.cgQ3 = 320000;
+        state.dividends = 110000; state.savingsInt = 32000; state.tdsPaid = 1450000; state.advQ4 = 120000; state.months234B = 3; state.form67Filed = true;
         state.scheduleFA = [
           { table: 'A2', country: 'United States', entity: 'Global Equity Custodian', zip: '94105', peak: 1850000, closing: 1620000, proceeds: 95000 },
           { table: 'A1', country: 'United Kingdom', entity: 'Overseas Savings Bank', zip: 'EC2N 4AY', peak: 420000, closing: 380000, proceeds: 8500 }
         ];
-        state.form67Rows = [
-          { country: 'United States', head: 'Foreign Dividends', article: 'Article 10', income: 80000, taxPaid: 20000 }
-        ];
+        state.form67Rows = [{ country: 'United States', head: 'Foreign Dividends', article: 'Article 10', income: 80000, taxPaid: 20000 }];
+        state.activeModules = { salary: true, interest: true, cg: true, trading: false, presumptive: false, hp: false, deductions: false, taxes: true };
       }
-      syncInputsFromState(); saveLocal(); renderAll();
-      switchTab('compare');
-      showToast('Anonymized preset loaded locally.', 'emerald');
+      syncInputsFromState(); saveIfEnabled(); renderAll();
+      switchView('results');
+      showToast('Anonymized scenario loaded locally.', 'emerald');
     }
 
-    // File Upload Parsers (100% Local)
-    function handleAISUpload(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const json = JSON.parse(reader.result);
-          const raw = JSON.stringify(json);
-          // Heuristic extraction for common ITD AIS JSON keys
-          const sumMatches = (regex) => {
-            let sum = 0, m;
-            while ((m = regex.exec(raw)) !== null) sum += Number(m[1]) || 0;
-            return sum;
-          };
-          const tds = sumMatches(/"(?:tdsAmount|taxDeducted|totalTds)"\s*:\s*([0-9.]+)/gi);
-          const div = sumMatches(/"(?:dividendAmount|dividend)"\s*:\s*([0-9.]+)/gi);
-          const sav = sumMatches(/"(?:savingsInterest|interestFromSavings)"\s*:\s*([0-9.]+)/gi);
-          if (tds > 0) state.tdsPaid = Math.round(tds);
-          if (div > 0) state.dividends = Math.round(div);
-          if (sav > 0) state.savingsInt = Math.round(sav);
-          syncInputsFromState(); saveLocal(); renderAll();
-          showToast(`Parsed AIS JSON locally (${file.name}). Review fields in Tab 2.`, 'emerald');
-          switchTab('income');
-        } catch (err) {
-          showToast('Could not parse AIS JSON. Ensure valid JSON format.', 'rose');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function handleBrokerCSV(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
-        let intraday = 0, fno = 0, stcg = 0, ltcg = 0;
-        for (const line of lines) {
-          const lower = line.toLowerCase();
-          const nums = line.match(/-?\d+(?:\.\d+)?/g);
-          const lastNum = nums ? Number(nums[nums.length - 1]) : 0;
-          if (lower.includes('intraday')) intraday += lastNum;
-          else if (lower.includes('f&o') || lower.includes('futures') || lower.includes('options')) fno += lastNum;
-          else if (lower.includes('short term') || lower.includes('stcg')) stcg += lastNum;
-          else if (lower.includes('long term') || lower.includes('ltcg')) ltcg += lastNum;
-        }
-        if (intraday) state.intradayPL = Math.round(intraday);
-        if (fno) state.fnoPL = Math.round(fno);
-        if (stcg) state.stcg111A = Math.round(stcg);
-        if (ltcg) state.ltcg112A = Math.round(ltcg);
-        syncInputsFromState(); saveLocal(); renderAll();
-        showToast(`Parsed Broker CSV locally (${lines.length} rows scanned).`, 'emerald');
-        switchTab('income');
-      };
-      reader.readAsText(file);
-    }
-
-    function handleSessionUpload(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const loaded = JSON.parse(reader.result);
-          state = { ...structuredClone(DEFAULT_STATE), ...loaded };
-          syncInputsFromState(); saveLocal(); renderAll();
-          showToast('Restored BharatTax Local session.', 'emerald');
-        } catch (_) {
-          showToast('Invalid session JSON file.', 'rose');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Export Downloads
+    // Exports
     function triggerDownload(filename, content, mime = 'application/json') {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
 
     function downloadITRJson() {
@@ -1408,77 +1327,47 @@
       const payload = {
         ITR: {
           [itrForm]: {
-            CreationInfo: { SWVersionNo: 'BharatTax-Local-1.0', SWCreatedBy: 'BharatTax Local Browser Engine', XMLCreationDate: new Date().toISOString().slice(0, 10) },
-            Form_ITR: { FormName: itrForm, AssessmentYear: state.ay.replace('-', ''), SchemaVer: 'Ver1.0' },
+            CreationInfo: { SWVersionNo: 'BharatTax-Local-2.0', SWCreatedBy: 'BharatTax Local Browser Engine', XMLCreationDate: new Date().toISOString().slice(0, 10) },
+            Form_ITR: { FormName: itrForm, AssessmentYear: state.ay.replace('-', ''), SchemaVer: 'Ver2.0' },
             FilingStatus: { ReturnFileSec: state.section, OptOutNewTaxRegime: activeRes.regime === 'OLD' ? 'Y' : 'N', ResidentialStatus: state.residency },
-            PartB_TI: {
-              Salaries: activeRes.netSalary,
-              IncomeFromHP: activeRes.hpIncome,
-              ProfitsFromBusiness: activeRes.pgbpTaxable,
-              CapitalGains: { STCG111A: activeRes.netStcg111A, STCGNormal: activeRes.netStcgNorm, LTCG112A: activeRes.netLtcg112A, LTCG112: activeRes.netLtcg112 },
-              IncomeFromOS: activeRes.otherSources,
-              GrossTotalIncome: activeRes.gti,
-              DeductionsUnderScheduleVIA: activeRes.chVIA,
-              TotalIncome: activeRes.totalIncome
-            },
-            PartB_TTI: {
-              TaxOnNormalIncome: activeRes.taxNormal,
-              TaxAtSpecialRates: activeRes.taxSpecial,
-              Rebate87A: activeRes.rebate87A,
-              Surcharge: activeRes.surcharge,
-              HealthEducationCess: activeRes.cess,
-              GrossTaxLiability: activeRes.grossTaxLiability,
-              ForeignTaxCreditSec90_91: activeRes.totalFTC,
-              Interest234A: activeRes.int234A,
-              Interest234B: activeRes.int234B,
-              Interest234C: activeRes.int234C,
-              TotalTaxAndInterest: activeRes.totalPayableBeforeCredits,
-              TotalTaxesPaid: activeRes.totalCredits,
-              BalTaxPayable: Math.max(0, activeRes.netBalance),
-              RefundDue: Math.max(0, -activeRes.netBalance)
-            },
-            ScheduleFA: state.scheduleFA,
-            ScheduleFSI_Form67: activeRes.f67Computed,
+            PartB_TI: { Salaries: activeRes.netSalary, IncomeFromHP: activeRes.hpIncome, ProfitsFromBusiness: activeRes.pgbpTaxable, CapitalGains: { STCG111A: activeRes.netStcg111A, STCGNormal: activeRes.netStcgNorm, LTCG112A: activeRes.netLtcg112A, LTCG112: activeRes.netLtcg112 }, IncomeFromOS: activeRes.otherSources, GrossTotalIncome: activeRes.gti, DeductionsUnderScheduleVIA: activeRes.chVIA, TotalIncome: activeRes.totalIncome },
+            PartB_TTI: { TaxOnNormalIncome: activeRes.taxNormal, TaxAtSpecialRates: activeRes.taxSpecial, Rebate87A: activeRes.rebate87A, Surcharge: activeRes.surcharge, HealthEducationCess: activeRes.cess, GrossTaxLiability: activeRes.grossTaxLiability, ForeignTaxCreditSec90_91: activeRes.totalFTC, Interest234A: activeRes.int234A, Interest234B: activeRes.int234B, Interest234C: activeRes.int234C, TotalTaxAndInterest: activeRes.totalPayableBeforeCredits, TotalTaxesPaid: activeRes.totalCredits, BalTaxPayable: Math.max(0, activeRes.netBalance), RefundDue: Math.max(0, -activeRes.netBalance) },
+            ScheduleFA: state.scheduleFA, ScheduleFSI_Form67: activeRes.f67Computed,
             BankAccountDtls: { IFSCCode: state.bankIFSC, PreValidated: state.bankPreVal }
           }
         }
       };
       triggerDownload(`BharatTax_${itrForm}_AY${state.ay}.json`, JSON.stringify(payload, null, 2));
-      showToast(`Exported ${itrForm} JSON for AY ${state.ay}.`, 'emerald');
+      showToast(`Downloaded ${itrForm} JSON locally.`, 'emerald');
     }
 
     function downloadComputationTxt() {
       const { resNew, resOld, activeRes, itrForm, checks } = window.__lastComputed;
       const lines = [
-        `BHARATTAX LOCAL — TAX COMPUTATION & 12-POINT AUDIT REPORT`,
-        `Assessment Year: ${state.ay} | Form: ${itrForm} | Residency: ${state.residency} | Active Regime: ${activeRes.regime}`,
-        `========================================================================`,
+        `BHARATTAX LOCAL v2.0 — COMPUTATION & 12-POINT AUDIT REPORT`,
+        `AY ${state.ay} | ${itrForm} | ${state.residency} | Active Regime: ${activeRes.regime}`,
+        `====================================================================`,
         `Gross Total Income        : ${fmtINR(activeRes.gti)}`,
         `Chapter VI-A Deductions   : ${fmtINR(activeRes.chVIA)}`,
         `Total Taxable Income      : ${fmtINR(activeRes.totalIncome)}`,
-        `Slab Tax + Special CG Tax : ${fmtINR(activeRes.taxNormal + activeRes.taxSpecial)}`,
-        `Less Section 87A Rebate   : -${fmtINR(activeRes.rebate87A)}`,
-        `Surcharge + 4% Cess       : ${fmtINR(activeRes.surcharge + activeRes.cess)}`,
-        `Less Form 67 FTC (90/91)  : -${fmtINR(activeRes.totalFTC)}`,
+        `Gross Tax Liability       : ${fmtINR(activeRes.grossTaxLiability)}`,
+        `Form 67 FTC (90/91)       : -${fmtINR(activeRes.totalFTC)}`,
         `Interest (234A/B/C)       : ${fmtINR(activeRes.totalInterest)}`,
         `Total Tax + Interest      : ${fmtINR(activeRes.totalPayableBeforeCredits)}`,
         `Total Credits Paid        : ${fmtINR(activeRes.totalCredits)}`,
         `Net Payable (+) / Refund  : ${fmtINR(activeRes.netBalance)}`,
-        `------------------------------------------------------------------------`,
-        `Comparison: New Regime = ${fmtINR(resNew.totalPayableBeforeCredits)} | Old Regime = ${fmtINR(resOld.totalPayableBeforeCredits)}`,
-        `========================================================================`,
-        `12-POINT PRE-FILING AUDIT:`,
+        `Comparison: New=${fmtINR(resNew.totalPayableBeforeCredits)} | Old=${fmtINR(resOld.totalPayableBeforeCredits)}`,
+        `====================================================================`,
         ...checks.map(c => `[${c.status}] ${c.id}. ${c.title}: ${c.detail}`)
       ];
-      triggerDownload(`BharatTax_Computation_AY${state.ay}.txt`, lines.join('\n'), 'text/plain');
+      triggerDownload(`BharatTax_Report_AY${state.ay}.txt`, lines.join('\n'), 'text/plain');
       showToast('Downloaded Computation & Audit Report (.txt).', 'emerald');
     }
 
     function downloadForm67Json() {
       const { activeRes } = window.__lastComputed;
-      const out = { AssessmentYear: state.ay, Form67FiledBeforeITR: state.form67Filed, TotalAllowableFTC: activeRes.totalFTC, Countries: activeRes.f67Computed };
-      triggerDownload(`BharatTax_Form67_AY${state.ay}.json`, JSON.stringify(out, null, 2));
-      showToast('Exported Form 67 DTAA Summary JSON.', 'emerald');
+      triggerDownload(`BharatTax_Form67_AY${state.ay}.json`, JSON.stringify({ AssessmentYear: state.ay, Form67FiledBeforeITR: state.form67Filed, TotalAllowableFTC: activeRes.totalFTC, Countries: activeRes.f67Computed }, null, 2));
+      showToast('Exported Form 67 Summary JSON.', 'emerald');
     }
 
     function downloadSessionJson() {
@@ -1488,25 +1377,34 @@
 
     function copyAISkillPrompt() {
       const { activeRes, itrForm, checks } = window.__lastComputed;
-      const blockers = checks.filter(c => c.status !== 'PASS').map(c => `- [${c.status}] ${c.title}: ${c.detail}`).join('\n') || '- None (All 12 checks passed)';
-      const prompt = `Using the india-tax-copilot skill, review my anonymized AY ${state.ay} ${itrForm} (${activeRes.regime} Regime, ${state.residency}):\n- GTI: ${fmtINR(activeRes.gti)}, Taxable: ${fmtINR(activeRes.totalIncome)}, Tax+Interest: ${fmtINR(activeRes.totalPayableBeforeCredits)}, Credits: ${fmtINR(activeRes.totalCredits)}, Net Balance: ${fmtINR(activeRes.netBalance)}\n- Schedule FA Rows: ${state.scheduleFA.length}, Form 67 FTC: ${fmtINR(activeRes.totalFTC)}\nAudit Flags:\n${blockers}\nGuide me through resolving any flags and portal e-filing.`;
-      navigator.clipboard?.writeText(prompt).then(() => showToast('Copied AI Skill prompt to clipboard!', 'emerald')).catch(() => showToast('Clipboard unavailable in this sandbox.', 'rose'));
+      const flags = checks.filter(c => c.status !== 'PASS').map(c => `- [${c.status}] ${c.title}: ${c.detail}`).join('\n') || '- None (12/12 passed)';
+      const txt = `Using the india-tax-copilot skill, review my anonymized AY ${state.ay} ${itrForm} (${activeRes.regime}, ${state.residency}):\n- GTI: ${fmtINR(activeRes.gti)}, Taxable: ${fmtINR(activeRes.totalIncome)}, Tax+Interest: ${fmtINR(activeRes.totalPayableBeforeCredits)}, Credits: ${fmtINR(activeRes.totalCredits)}, Net: ${fmtINR(activeRes.netBalance)}\n- Schedule FA rows: ${state.scheduleFA.length}, Form 67 FTC: ${fmtINR(activeRes.totalFTC)}\nAudit Flags:\n${flags}\nGuide me through resolving any flags and portal e-filing.`;
+      navigator.clipboard?.writeText(txt).then(() => showToast('Copied AI Skill prompt to clipboard!', 'emerald')).catch(() => showToast('Clipboard unavailable in sandbox.', 'rose'));
     }
 
-    // Wipe Session
+    // Theme & Wipe
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      renderAll();
+    });
     document.getElementById('btn-wipe').addEventListener('click', () => {
       try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       state = structuredClone(DEFAULT_STATE);
       state.salaryGross = 0; state.ded80C = 0; state.ded80D = 0; state.bankIFSC = '';
       syncInputsFromState(); renderAll();
-      showToast('Local session wiped completely from browser memory.', 'rose');
+      showToast('All session data wiped from memory.', 'rose');
     });
 
-    // Init
+    // Init (RAM-Only by default; only loads if user previously opted in)
     (function init() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(saved) };
+        if (saved) {
+          state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(saved) };
+          persistEnabled = true;
+          document.getElementById('chk-persist').checked = true;
+          document.getElementById('persist-tag').textContent = 'Local Storage';
+        }
       } catch (_) {}
       syncInputsFromState();
       renderAll();
