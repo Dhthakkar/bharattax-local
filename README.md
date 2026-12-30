@@ -1,60 +1,55 @@
-# BharatTax Local v2 (`bharattax-local`)
+<p align="center">
+  <img src="assets/social-preview.png" alt="BharatTax Local — 100% Browser-Native Indian Income Tax Engine & AI Skill" width="100%" />
+</p>
 
-**100% Local-First Indian Income Tax Platform, Deterministic Engine & Cross-Platform AI Skill (AY 2026-27 & AY 2025-26).**
+<h1 align="center">BharatTax Local v2.1</h1>
 
-- **Web App (Zero Servers, Browser-Native):** [`web/index.html`](web/index.html)
-- **Cross-Platform AI Skill (`india-tax-copilot`):** [`skills/india-tax-copilot/SKILL.md`](skills/india-tax-copilot/SKILL.md) (works in Claude, ChatGPT, Gemini & Grok)
-- **Deterministic Python Engine:** [`engine/tax_engine.py`](engine/tax_engine.py) & [`engine/test_tax_engine.py`](engine/test_tax_engine.py)
+<p align="center">
+  <strong>100% Local-First Indian Income Tax Engine, Browser Web App & Cross-Platform AI Skill (AY 2026-27 & AY 2025-26)</strong>
+</p>
+
+<p align="center">
+  <a href="web/index.html"><strong>Web App (Zero Servers)</strong></a> &nbsp;•&nbsp;
+  <a href="skills/india-tax-copilot/SKILL.md"><strong>AI Skill (SKILL.md)</strong></a> &nbsp;•&nbsp;
+  <a href="engine/tax_engine.py"><strong>Python Engine</strong></a> &nbsp;•&nbsp;
+  <a href="docs/LAUNCH_KIT.md"><strong>Launch Kit</strong></a> &nbsp;•&nbsp;
+  <a href="SECURITY.md"><strong>Security & Privacy</strong></a>
+</p>
 
 ---
 
-## Why BharatTax Local v2 Beats Cloud Filing Portals
+## Why BharatTax Local Beats Cloud Filing Portals
 
-| Capability | BharatTax Local v2 | Cloud Filing Portals (e.g. ClearTax) |
+Cloud tax portals charge ₹1,500–₹7,000+ for Capital Gains, F&O, and Foreign RSUs—and require uploading your Form 16, AIS, PAN, and bank details to third-party servers. **BharatTax Local** runs **100% inside your browser's RAM (0 bytes uploaded)** with deterministic Finance Act 2025/2024 math and exports ready-to-validate ITD JSON locally.
+
+| Capability | BharatTax Local v2.1 | Cloud Filing Portals (e.g. ClearTax) |
 | :--- | :--- | :--- |
-| **Data Privacy** | **100% Local RAM-Only** (0 bytes uploaded) | Uploads Form 16, AIS & PAN to cloud servers |
+| **Data Privacy** | **RAM-Only by default (0 bytes uploaded)** | Uploads Form 16, AIS & PAN to cloud servers |
 | **Pricing (ITR-1/2/3/4 + FA)** | **₹0 Free & Open Source (MIT)** | ₹1,500 – ₹7,000+ for CG / F&O / Foreign plans |
-| **Client-Side Document Parsing** | Form 16 PDF (PDF.js), ITD AIS JSON, Broker CSV | Server-side parsing |
-| **Minimal Inputs** | Progressive module toggles (only what applies) | Multi-page upsell funnels |
-| **AI Copilot Skill** | Built-in [`india-tax-copilot`](skills/india-tax-copilot/) skill | None |
-| **ITD Portal Password** | Never requested (exports ITD JSON locally) | Often requests credentials or ERI access |
+| **Client-Side File Parsing** | **Zerodha/Groww `.xlsx` (SheetJS)**, **Form 16 PDF (PDF.js)**, **ITD AIS JSON**, **Broker CSV** | Server-side parsing |
+| **Minimal Friction** | Toggle only the income modules that apply to you | Multi-page upsell funnels |
+| **Cross-Platform AI Skill** | Built-in [`india-tax-copilot`](skills/india-tax-copilot/SKILL.md) (Claude, ChatGPT, Gemini, Grok) | None |
+| **ITD Portal Password** | Never requested (exports ITD JSON locally) | Often requests credentials / ERI link |
 
 ---
 
-## Where Is the AI Skill? (`skills/india-tax-copilot/`)
+## Cross-Platform AI Skill (`skills/india-tax-copilot/`)
 
-Everything for the cross-platform AI tax copilot lives inside [`skills/india-tax-copilot/`](skills/india-tax-copilot/):
+Turn **Claude, ChatGPT, Gemini, or Grok** into a permission-gated Indian CA copilot using the bundled skill folder:
 
-- [`skills/india-tax-copilot/SKILL.md`](skills/india-tax-copilot/SKILL.md) — Core 5-stage workflow (permission-gated intake, ITR form & regime selection, deterministic verification, 12-point audit, portal e-filing)
-- [`skills/india-tax-copilot/references/tax-rules-ay2026-27.md`](skills/india-tax-copilot/references/tax-rules-ay2026-27.md) — Finance Act 2025 & 2024 slabs, 87A marginal relief, post-23 Jul 2024 CG rates, surcharge caps, 234A/B/C
+- [`skills/india-tax-copilot/SKILL.md`](skills/india-tax-copilot/SKILL.md) — 5-stage workflow (intake, ITR-1/2/3/4 selection, deterministic math, 12-point audit, portal e-filing)
+- [`skills/india-tax-copilot/references/tax-rules-ay2026-27.md`](skills/india-tax-copilot/references/tax-rules-ay2026-27.md) — AY 2026-27 & AY 2025-26 slabs, 87A marginal relief, post-23 Jul 2024 CG rates, surcharge caps, 234A/B/C
 - [`skills/india-tax-copilot/references/audit-checklist.md`](skills/india-tax-copilot/references/audit-checklist.md) — 12-point Big-4 / CA pre-filing audit
-- [`skills/india-tax-copilot/references/portal-filing-playbook.md`](skills/india-tax-copilot/references/portal-filing-playbook.md) — Form 67, Form 10-IEA, Challan 280, JSON upload & e-Verification guide
-- [`skills/india-tax-copilot/scripts/verify_tax_return.py`](skills/india-tax-copilot/scripts/verify_tax_return.py) — Standalone Python 3 verification engine (zero dependencies)
-
-### Quick Setup for Any AI Platform
-
-- **Gemini / Claude:** Import the `skills/india-tax-copilot/` folder directly as a skill.
-- **ChatGPT / Grok:** Upload `SKILL.md` and `references/*.md` into a Custom GPT or Project Knowledge base.
+- [`skills/india-tax-copilot/references/portal-filing-playbook.md`](skills/india-tax-copilot/references/portal-filing-playbook.md) — Form 67, Form 10-IEA, Challan 280, JSON upload & e-Verification
+- [`skills/india-tax-copilot/scripts/verify_tax_return.py`](skills/india-tax-copilot/scripts/verify_tax_return.py) — Zero-dependency Python 3 deterministic verifier
 
 ---
 
-## Supported Indian Taxpayer Scenarios
+## Quick Start (Zero Install)
 
-1. **Salaried & IT/Tech Employees (`ITR-1` / `ITR-2`)**: AY 2026-27 ₹0 tax up to ₹12.75L (₹75k Std Ded + 87A rebate + marginal relief), Employer NPS 80CCD(2), HRA/80C/80D comparison.
-2. **Freelancers, Consultants & Gig Workers (`ITR-4` Sugam)**: Section 44ADA (50% professional presumptive) & Section 44AD (6% digital turnover presumptive).
-3. **Active Stock, Intraday & F&O Traders (`ITR-3`)**: Speculative intraday loss isolation (4-year CFL), non-speculative F&O loss rules (never offsets Salary), Section 44AB ₹10 Cr digital turnover check, Form 10-IEA gate.
-4. **Cross-Border ROR / RNOR / NRI (`ITR-2` / `ITR-3` + `Form 67`)**: Schedule FA Tables A1/A2/A3 (Calendar Year Jan–Dec, real ZIP & Peak >= Closing validation) and Form 67 DTAA Foreign Tax Credit u/s 90/91.
+- **Browser Web App:** Open [`web/index.html`](web/index.html) directly in any browser (or deploy via the included GitHub Pages workflow).
+- **Python Deterministic Test Suite:** `python3 engine/test_tax_engine.py`
 
----
-
-## Run Locally (Zero Install)
-
-- **Web App:** Open [`web/index.html`](web/index.html) directly in any browser (or enable GitHub Pages -> Source: GitHub Actions).
-- **Python Test Suite:**
-  ```bash
-  python3 engine/test_tax_engine.py
-  ```
-
-## License
+## License & Disclaimer
 
 MIT License — see [`LICENSE`](LICENSE) and [`SECURITY.md`](SECURITY.md).
