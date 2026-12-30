@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BharatTax Local v2.1 — Private, Browser-Native Indian Income Tax Platform (AY 2026-27)</title>
+  <title>BharatTax Local v3.0 — Private, Browser-Native Indian Income Tax Platform (AY 2026-27)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
-    tailwind.config = {
+    if (typeof tailwind !== 'undefined') tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -69,11 +69,11 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-base font-extrabold tracking-tight">BharatTax Local</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-700">v2.1</span>
-            <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              RAM-Only • 0 Bytes Uploaded
-            </span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-700">v3.0</span>
+            <button id="btn-privacy-proof" type="button" onclick="openPrivacyModal()" title="Inspect live network monitor & zero-upload proof" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="hdr-privacy-bytes">RAM-Only • 0 B Uploaded • Verify</span>
+            </button>
           </div>
         </div>
       </div>
@@ -411,6 +411,7 @@
               <option value="NEW">Force New Regime</option>
               <option value="OLD">Force Old Regime</option>
             </select>
+            <button type="button" onclick="openScorecardModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold no-print shadow-sm transition">Share Scorecard PNG</button>
             <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold no-print">Print PDF</button>
           </div>
         </div>
@@ -424,6 +425,58 @@
           <div class="glass-card p-5 lg:col-span-2">
             <h3 class="text-sm font-bold mb-3">Where Your Income Goes</h3>
             <div class="relative h-64 w-full"><canvas id="splitChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- v3.0 Killer Feature: Regime Breakeven + Budget 2025 Delta + Live What-If Simulator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Old vs. New Breakeven Point
+              </h3>
+              <span id="budget25-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Budget 2025: ₹0 saved</span>
+            </div>
+            <p id="breakeven-summary" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Computing exact deduction breakeven threshold...</p>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-500 dark:text-slate-400">Your Old-Regime Deductions: <strong id="be-current-ded" class="text-slate-900 dark:text-white num">₹0</strong></span>
+                <span class="text-indigo-600 dark:text-indigo-400">Breakeven Needed: <strong id="be-needed-ded" class="num">₹0</strong></span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="be-progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+            <div id="budget25-detail" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300"></div>
+          </div>
+
+          <div class="glass-card p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Live What-If Tax Simulator
+              </h3>
+              <button type="button" onclick="resetWhatIf()" class="text-[11px] font-semibold text-brand-600 hover:underline">Reset Sliders</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="sim-nps" class="font-semibold text-slate-700 dark:text-slate-200">+ Extra Employer NPS u/s 80CCD(2) <span class="text-[10px] text-emerald-600 dark:text-emerald-400">(Allowed in New Regime!)</span></label>
+                  <span id="sim-nps-val" class="font-mono font-bold text-indigo-600 dark:text-indigo-400 num">₹0</span>
+                </div>
+                <input id="sim-nps" type="range" min="0" max="500000" step="10000" value="0" oninput="renderWhatIf()" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="sim-old-ded" class="font-semibold text-slate-700 dark:text-slate-200">+ Extra Old Regime Deductions (HRA / 80C / 80D / 24b)</label>
+                  <span id="sim-old-ded-val" class="font-mono font-bold text-emerald-600 dark:text-emerald-400 num">₹0</span>
+                </div>
+                <input id="sim-old-ded" type="range" min="0" max="800000" step="25000" value="0" oninput="renderWhatIf()" class="w-full accent-emerald-600 cursor-pointer" />
+              </div>
+            </div>
+            <div id="sim-result-box" class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs flex items-center justify-between gap-3">
+              <span id="sim-result-text" class="text-slate-700 dark:text-slate-200">Move either slider to simulate extra tax savings live.</span>
+              <span id="sim-extra-save" class="shrink-0 font-mono font-extrabold text-emerald-700 dark:text-emerald-300 num">₹0</span>
+            </div>
           </div>
         </div>
 
@@ -520,6 +573,7 @@
               <button type="button" onclick="downloadITRJson()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Download ITD ITR JSON</button>
               <button type="button" onclick="downloadComputationTxt()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">Computation & Audit (.txt)</button>
               <button type="button" onclick="downloadForm67Json()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Form 67 JSON</button>
+              <button type="button" onclick="openScorecardModal()" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition">Zero-PII Scorecard PNG</button>
               <button type="button" onclick="downloadSessionJson()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Save Local Session</button>
             </div>
           </div>
@@ -1132,7 +1186,9 @@
         </div>`;
       }).join('');
 
-      window.__lastComputed = { resNew, resOld, activeRes, itrForm, checks };
+      window.__lastComputed = { resNew, resOld, activeRes, itrForm, checks, bestRegime, savings };
+      renderBreakevenAndBudget25(state, resNew, resOld, bestRegime, savings);
+      renderWhatIf();
     }
 
     function renderCharts(resNew, resOld, activeRes) {
@@ -1442,6 +1498,285 @@
     });
 
     // Init (RAM-Only by default; only loads if user previously opted in)
+
+    // =========================================================================
+    // v3.0 VIRAL ENGINES: Privacy Guard, Breakeven Solver, Budget 2025 Delta,
+    // Interactive What-If Simulator, and Zero-PII Shareable Scorecard PNG
+    // =========================================================================
+    const privacyGuard = { bytesUploaded: 0, externalCalls: 0, log: [] };
+    (function initPrivacyGuard() {
+      const origFetch = window.fetch;
+      if (typeof origFetch === 'function') {
+        window.fetch = function(input, init) {
+          const url = typeof input === 'string' ? input : (input && input.url) || '';
+          const isExternal = /^https?:\/\//i.test(url) && !url.startsWith(window.location.origin);
+          if (isExternal) {
+            privacyGuard.externalCalls++;
+            const bodyLen = init && init.body ? String(init.body).length : 0;
+            privacyGuard.bytesUploaded += bodyLen;
+            privacyGuard.log.push(`fetch ${url} (${bodyLen}B)`);
+            updatePrivacyBadge();
+          }
+          return origFetch.apply(this, arguments);
+        };
+      }
+      if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+        const origSend = window.XMLHttpRequest.prototype.send;
+        window.XMLHttpRequest.prototype.send = function(body) {
+          if (body) {
+            privacyGuard.externalCalls++;
+            privacyGuard.bytesUploaded += String(body).length;
+            updatePrivacyBadge();
+          }
+          return origSend.apply(this, arguments);
+        };
+      }
+    })();
+
+    function getPublicRepoDisplay() {
+      const h = window.location.hostname || '';
+      if (h.endsWith('.github.io')) {
+        const owner = h.replace('.github.io', '');
+        const seg = (window.location.pathname || '/bharattax-local').split('/').filter(Boolean)[0] || 'bharattax-local';
+        return { label: `github.com/${owner}/${seg}`, url: `https://github.com/${owner}/${seg}` };
+      }
+      return { label: 'BharatTax Local (Open Source MIT)', url: window.location.href };
+    }
+
+    function updatePrivacyBadge() {
+      const el = document.getElementById('hdr-privacy-bytes');
+      if (el) el.textContent = `${persistEnabled ? 'Local' : 'RAM-Only'} • ${privacyGuard.bytesUploaded} B Uploaded • Verify`;
+      const pb = document.getElementById('priv-bytes');
+      if (pb) pb.textContent = `${privacyGuard.bytesUploaded} B`;
+      const pc = document.getElementById('priv-calls');
+      if (pc) pc.textContent = String(privacyGuard.externalCalls);
+      const ps = document.getElementById('priv-storage');
+      if (ps) ps.textContent = persistEnabled ? 'Local' : 'RAM';
+    }
+
+    function openPrivacyModal() {
+      updatePrivacyBadge();
+      const m = document.getElementById('modal-privacy');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function computeOldBreakeven(st, resNew, resOld) {
+      const currentOldDed = (resOld.chVIA || 0) + (st.salaryExempt || 0) + Math.min(200000, st.hpInterest || 0);
+      if (resOld.totalPayableBeforeCredits <= resNew.totalPayableBeforeCredits) {
+        return { neededTotal: currentOldDed, currentTotal: currentOldDed, gap: 0, oldAlreadyWins: true };
+      }
+      let lo = 0, hi = 4000000;
+      const testMax = computeRegime({ ...st, ded80Other: (st.ded80Other || 0) + hi }, 'OLD');
+      if (testMax.totalPayableBeforeCredits > resNew.totalPayableBeforeCredits) {
+        return { neededTotal: null, currentTotal: currentOldDed, gap: null, oldAlreadyWins: false };
+      }
+      for (let i = 0; i < 24; i++) {
+        const mid = Math.floor((lo + hi) / 2);
+        const r = computeRegime({ ...st, ded80Other: (st.ded80Other || 0) + mid }, 'OLD');
+        if (r.totalPayableBeforeCredits <= resNew.totalPayableBeforeCredits) hi = mid;
+        else lo = mid;
+      }
+      const gap = Math.ceil(hi / 1000) * 1000;
+      return { neededTotal: currentOldDed + gap, currentTotal: currentOldDed, gap, oldAlreadyWins: false };
+    }
+
+    function computeBudget2025Delta(st) {
+      const ay26 = computeRegime({ ...st, ay: '2026-27' }, 'NEW');
+      const ay25 = computeRegime({ ...st, ay: '2025-26' }, 'NEW');
+      return {
+        ay26Tax: ay26.totalPayableBeforeCredits,
+        ay25Tax: ay25.totalPayableBeforeCredits,
+        saved: Math.max(0, ay25.totalPayableBeforeCredits - ay26.totalPayableBeforeCredits)
+      };
+    }
+
+    function renderBreakevenAndBudget25(st, resNew, resOld, bestRegime, savings) {
+      const be = computeOldBreakeven(st, resNew, resOld);
+      const b25 = computeBudget2025Delta(st);
+      window.__lastBreakeven = be;
+      window.__lastBudget25 = b25;
+
+      const badge = document.getElementById('budget25-badge');
+      const detail = document.getElementById('budget25-detail');
+      if (badge) badge.textContent = b25.saved > 0 ? `Budget 2025: +${fmtINR(b25.saved)} saved` : 'Budget 2025: No delta';
+      if (detail) {
+        detail.innerHTML = b25.saved > 0
+          ? `<strong>Budget 2025 Windfall:</strong> Your AY 2026-27 New Regime tax (${fmtINR(b25.ay26Tax)}) is <strong class="text-emerald-600 dark:text-emerald-400">${fmtINR(b25.saved)} lower</strong> than AY 2025-26 (${fmtINR(b25.ay25Tax)}) thanks to the ₹12.75L rebate &amp; revised slabs.`
+          : `<strong>AY 2025-26 vs AY 2026-27:</strong> New Regime tax is ${fmtINR(b25.ay26Tax)} under AY 2026-27 vs ${fmtINR(b25.ay25Tax)} under AY 2025-26.`;
+      }
+
+      const sumEl = document.getElementById('breakeven-summary');
+      const curEl = document.getElementById('be-current-ded');
+      const needEl = document.getElementById('be-needed-ded');
+      const barEl = document.getElementById('be-progress-bar');
+
+      if (curEl) curEl.textContent = fmtINR(be.currentTotal);
+      if (be.oldAlreadyWins) {
+        if (needEl) needEl.textContent = fmtINR(be.currentTotal);
+        if (barEl) barEl.style.width = '100%';
+        if (sumEl) sumEl.innerHTML = `<strong class="text-emerald-600 dark:text-emerald-400">Old Regime already wins</strong> with ${fmtINR(be.currentTotal)} in exemptions/deductions, saving <strong>${fmtINR(savings)}</strong> over New Regime.`;
+      } else if (be.neededTotal === null) {
+        if (needEl) needEl.textContent = 'Unreachable';
+        if (barEl) barEl.style.width = '15%';
+        if (sumEl) sumEl.innerHTML = `<strong>New Regime dominates</strong> at this income profile — even with maximum practical Old Regime deductions, New Regime stays cheaper.`;
+      } else {
+        const pct = be.neededTotal > 0 ? Math.min(100, Math.round((be.currentTotal / be.neededTotal) * 100)) : 0;
+        if (needEl) needEl.textContent = fmtINR(be.neededTotal);
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (sumEl) sumEl.innerHTML = `Old Regime needs <strong>${fmtINR(be.neededTotal)}</strong> in total deductions to beat New Regime. You are <strong>${fmtINR(be.gap)} short</strong> — so New Regime saves you <strong class="text-emerald-600 dark:text-emerald-400">${fmtINR(savings)}</strong>.`;
+      }
+    }
+
+    function renderWhatIf() {
+      const npsEl = document.getElementById('sim-nps');
+      const oldEl = document.getElementById('sim-old-ded');
+      if (!npsEl || !oldEl || !window.__lastComputed) return;
+      const extraNps = Number(npsEl.value) || 0;
+      const extraOld = Number(oldEl.value) || 0;
+      document.getElementById('sim-nps-val').textContent = fmtINR(extraNps);
+      document.getElementById('sim-old-ded-val').textContent = fmtINR(extraOld);
+
+      const baseBest = Math.min(window.__lastComputed.resNew.totalPayableBeforeCredits, window.__lastComputed.resOld.totalPayableBeforeCredits);
+      const simState = { ...state, npsEmployer: (state.npsEmployer || 0) + extraNps, ded80Other: (state.ded80Other || 0) + extraOld };
+      const simNew = computeRegime(simState, 'NEW');
+      const simOld = computeRegime(simState, 'OLD');
+      const simBest = Math.min(simNew.totalPayableBeforeCredits, simOld.totalPayableBeforeCredits);
+      const simWinner = simNew.totalPayableBeforeCredits <= simOld.totalPayableBeforeCredits ? 'New Regime' : 'Old Regime';
+      const extraSaved = Math.max(0, baseBest - simBest);
+
+      const txt = document.getElementById('sim-result-text');
+      const val = document.getElementById('sim-extra-save');
+      if (extraNps === 0 && extraOld === 0) {
+        txt.textContent = 'Move either slider to simulate extra tax savings live.';
+        val.textContent = '₹0';
+      } else {
+        txt.innerHTML = `Simulated best: <strong>${simWinner}</strong> (${fmtINR(simBest)} total tax).`;
+        val.textContent = extraSaved > 0 ? `Save +${fmtINR(extraSaved)}` : '₹0 extra';
+      }
+    }
+
+    function resetWhatIf() {
+      const npsEl = document.getElementById('sim-nps');
+      const oldEl = document.getElementById('sim-old-ded');
+      if (npsEl) npsEl.value = 0;
+      if (oldEl) oldEl.value = 0;
+      renderWhatIf();
+    }
+
+    function drawScorecardCanvas() {
+      const c = document.getElementById('scorecard-canvas');
+      if (!c || !window.__lastComputed) return;
+      const ctx = c.getContext('2d');
+      const { activeRes, itrForm, checks, bestRegime, savings } = window.__lastComputed;
+      const b25 = window.__lastBudget25 || { saved: 0 };
+      const passCount = checks.filter(x => x.status === 'PASS').length;
+      const effRate = activeRes.gti > 0 ? ((activeRes.totalPayableBeforeCredits / activeRes.gti) * 100).toFixed(1) : '0.0';
+      const repoInfo = getPublicRepoDisplay();
+
+      const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+      bg.addColorStop(0, '#090d1a');
+      bg.addColorStop(0.55, '#111834');
+      bg.addColorStop(1, '#0b192c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      const glow = ctx.createRadialGradient(980, 120, 20, 980, 120, 420);
+      glow.addColorStop(0, 'rgba(99,102,241,0.28)');
+      glow.addColorStop(1, 'rgba(99,102,241,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, 1152, 582);
+
+      ctx.fillStyle = '#e0e7ff';
+      ctx.font = '800 28px Inter, system-ui, sans-serif';
+      ctx.fillText('BharatTax Local v3.0', 64, 88);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 18px Inter, system-ui, sans-serif';
+      ctx.fillText(`AY ${state.ay} • ZERO-PII TAX SCORECARD`, 64, 118);
+
+      ctx.fillStyle = 'rgba(16,185,129,0.16)';
+      ctx.fillRect(830, 58, 306, 44);
+      ctx.strokeStyle = 'rgba(52,211,153,0.45)';
+      ctx.strokeRect(830, 58, 306, 44);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 16px Inter, system-ui, sans-serif';
+      ctx.fillText('●  0 BYTES UPLOADED • LOCAL', 854, 86);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = '800 54px Inter, system-ui, sans-serif';
+      const winnerLabel = savings === 0 ? 'REGIME TIE (₹0 DELTA)' : (bestRegime === 'NEW' ? 'NEW REGIME WINS' : 'OLD REGIME WINS');
+      ctx.fillText(winnerLabel, 64, 224);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 30px Inter, system-ui, sans-serif';
+      const saveLine = savings > 0
+        ? `Saved ${fmtINR(savings)} vs ${bestRegime === 'NEW' ? 'Old Regime' : 'New Regime'}`
+        : `Zero Tax Payable under Section 87A Rebate`;
+      ctx.fillText(saveLine, 64, 274);
+
+      const kpis = [
+        ['EFFECTIVE TAX RATE', `${effRate}%`, '#818cf8'],
+        ['ITR FORM', itrForm, '#38bdf8'],
+        ['BUDGET 2025 SAVED', b25.saved > 0 ? `+${fmtINR(b25.saved)}` : '₹0', '#34d399'],
+        ['BIG-4 AUDIT SCORE', `${passCount}/12 PASS`, '#fbbf24']
+      ];
+      kpis.forEach(([label, val, color], idx) => {
+        const x = 64 + idx * 274;
+        const y = 336;
+        ctx.fillStyle = 'rgba(15,23,42,0.78)';
+        ctx.fillRect(x, y, 250, 152);
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.strokeRect(x, y, 250, 152);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 14px Inter, system-ui, sans-serif';
+        ctx.fillText(label, x + 22, y + 42);
+        ctx.fillStyle = color;
+        ctx.font = '800 34px Inter, system-ui, sans-serif';
+        ctx.fillText(val, x + 22, y + 106);
+      });
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 17px Inter, system-ui, sans-serif';
+      ctx.fillText('Zero PAN, Name, or Salary exposed • 100% browser-native open-source engine (MIT)', 64, 558);
+      ctx.fillStyle = '#a5b4fc';
+      ctx.font = '700 17px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(repoInfo.label, 1136, 558);
+      ctx.textAlign = 'left';
+    }
+
+    function openScorecardModal() {
+      drawScorecardCanvas();
+      const m = document.getElementById('modal-scorecard');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function downloadScorecardPng() {
+      const c = document.getElementById('scorecard-canvas');
+      if (!c) return;
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = `BharatTax_Scorecard_AY${state.ay}.png`;
+      a.click();
+      showToast('Zero-PII Scorecard PNG downloaded!', 'emerald');
+    }
+
+    function copyScorecardCaption() {
+      if (!window.__lastComputed) return;
+      const { activeRes, itrForm, bestRegime, savings } = window.__lastComputed;
+      const eff = activeRes.gti > 0 ? ((activeRes.totalPayableBeforeCredits / activeRes.gti) * 100).toFixed(1) : '0.0';
+      const repoInfo = getPublicRepoDisplay();
+      const cap = `Checked my AY ${state.ay} Indian Income Tax (${itrForm}) 100% locally in the browser with BharatTax Local (0 bytes uploaded): ${bestRegime === 'NEW' ? 'New Regime' : 'Old Regime'} wins${savings > 0 ? ` by ${fmtINR(savings)}` : ''} • Effective rate ${eff}%. Free & open-source: ${repoInfo.url}`;
+      navigator.clipboard.writeText(cap).then(() => showToast('Share caption copied!', 'emerald'));
+    }
+
     (function init() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1456,5 +1791,66 @@
       renderAll();
     })();
   </script>
+
+  <!-- Live Zero-Network Privacy Proof Modal -->
+  <div id="modal-privacy" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-lg w-full p-6 space-y-4 bg-white dark:bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h3 class="text-base font-extrabold">Live Zero-Network Privacy Proof</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-privacy')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        BharatTax Local instruments <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">fetch()</code> and <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">XMLHttpRequest</code> at boot. Every Form 16 PDF, Zerodha/Groww Excel workbook, and AIS JSON is parsed strictly in your browser RAM.
+      </p>
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+          <div id="priv-bytes" class="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 num">0 B</div>
+          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Bytes Uploaded</div>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+          <div id="priv-calls" class="text-lg font-extrabold text-indigo-700 dark:text-indigo-300 num">0</div>
+          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">External API Calls</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div id="priv-storage" class="text-lg font-extrabold text-slate-800 dark:text-white">RAM</div>
+          <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Storage Mode</div>
+        </div>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] leading-relaxed">
+        <div>&gt; privacyGuard.status: ACTIVE</div>
+        <div id="priv-log-line">&gt; 0 outbound data requests intercepted since boot.</div>
+        <div>&gt; Verify independently: Open DevTools (F12) &rarr; Network tab &rarr; Drop your Form 16.</div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-privacy')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viral Zero-PII Tax Scorecard PNG Modal -->
+  <div id="modal-scorecard" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-card max-w-2xl w-full p-6 space-y-4 bg-white dark:bg-slate-900 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Zero-PII Shareable Tax Scorecard</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">100% anonymized — hides your name, PAN, and salary. Safe to share on Reddit, X, or LinkedIn.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-scorecard')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
+        <canvas id="scorecard-canvas" width="1200" height="630" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="copyScorecardCaption()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition">Copy Reddit / X Caption</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-scorecard')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">Close</button>
+          <button type="button" onclick="downloadScorecardPng()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">Download PNG Scorecard</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

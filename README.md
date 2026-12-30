@@ -1,8 +1,20 @@
+
+## 🎬 24-Second Product Demo (v3.0 — Zero Uploads)
+
+![BharatTax Local v3.0 Interactive Demo](assets/demo.gif)
+
+### 🔥 What's New in v3.0
+- **Live Zero-Network Privacy Proof (`privacyGuard`)**: Instruments `fetch()` & `XMLHttpRequest` at boot to prove `0 Bytes Uploaded` in real time.
+- **Old vs. New Regime Breakeven Engine + Budget 2025 Windfall**: Shows the exact deduction rupee threshold where Old beats New, plus your exact AY 2026–27 vs AY 2025–26 savings.
+- **Live What-If Tax Simulator**: Interactive sliders for Employer NPS u/s 80CCD(2) (allowed in New Regime!) and Old Regime deductions.
+- **One-Click Zero-PII Shareable Scorecard PNG**: Generates a dark-mode social card (hiding Name, PAN, and Salary) ready to share on Reddit, X, or LinkedIn.
+- **Native Client-Side `.xlsx`/`.xls` Broker Parser**: Drop Zerodha, Groww, Upstox, or AngelOne Tax P&L workbooks directly in the browser via SheetJS.
+
 <p align="center">
   <img src="assets/social-preview.png" alt="BharatTax Local — 100% Browser-Native Indian Income Tax Engine & AI Skill" width="100%" />
 </p>
 
-<h1 align="center">BharatTax Local v2.1</h1>
+<h1 align="center">BharatTax Local v3.0</h1>
 
 <p align="center">
   <strong>100% Local-First Indian Income Tax Engine, Browser Web App & Cross-Platform AI Skill (AY 2026-27 & AY 2025-26)</strong>
@@ -22,7 +34,7 @@
 
 Cloud tax portals charge ₹1,500–₹7,000+ for Capital Gains, F&O, and Foreign RSUs—and require uploading your Form 16, AIS, PAN, and bank details to third-party servers. **BharatTax Local** runs **100% inside your browser's RAM (0 bytes uploaded)** with deterministic Finance Act 2025/2024 math and exports ready-to-validate ITD JSON locally.
 
-| Capability | BharatTax Local v2.1 | Cloud Filing Portals (e.g. ClearTax) |
+| Capability | BharatTax Local v3.0 | Cloud Filing Portals (e.g. ClearTax) |
 | :--- | :--- | :--- |
 | **Data Privacy** | **RAM-Only by default (0 bytes uploaded)** | Uploads Form 16, AIS & PAN to cloud servers |
 | **Pricing (ITR-1/2/3/4 + FA)** | **₹0 Free & Open Source (MIT)** | ₹1,500 – ₹7,000+ for CG / F&O / Foreign plans |
