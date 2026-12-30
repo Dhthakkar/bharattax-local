@@ -718,17 +718,67 @@ def evaluate_all(data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
+    import argparse
     import sys
-    if len(sys.argv) < 2:
-        print("Usage: python3 tax_engine.py <input.json> [--export-itd out.json]")
+
+    parser = argparse.ArgumentParser(
+        description="BharatTax Local — Deterministic Indian Income Tax Engine (AY 2026-27 & AY 2025-26)"
+    )
+    parser.add_argument("positional_input", nargs="?", help="Path to taxpayer input JSON file")
+    parser.add_argument("--input", "-i", dest="input_path", help="Path to taxpayer input JSON file")
+    parser.add_argument("--out-json", "--export-itd", dest="out_json", help="Write structured ITD JSON payload to file")
+    parser.add_argument("--out-report", dest="out_report", help="Write human-readable computation & audit report (.txt) to file")
+    parser.add_argument("--sample", action="store_true", help="Print a clean anonymized sample input JSON schema and exit")
+    args = parser.parse_args()
+
+    if args.sample:
+        sample = {
+            "assessment_year": "2026-27",
+            "residential_status": "ROR",
+            "age_group": "below_60",
+            "salary": {"gross_salary": 1800000, "hra_exempt": 180000, "professional_tax": 2400},
+            "other_sources": {"savings_interest": 12000, "fd_and_foreign_interest": 25000, "dividends": 15000},
+            "deductions": {"sec_80c": 150000, "sec_80d_health": 25000, "sec_80ccd2_employer_nps": 80000},
+            "taxes_paid": {"tds": 150000},
+            "bank_accounts": [{"ifsc": "HDFC0001234", "primary": True}],
+        }
+        print(json.dumps(sample, indent=2))
+        sys.exit(0)
+
+    src = args.input_path or args.positional_input
+    if not src:
+        parser.print_help()
         sys.exit(1)
-    with open(sys.argv[1], "r", encoding="utf-8") as fh:
+
+    with open(src, "r", encoding="utf-8") as fh:
         payload = json.load(fh)
     result = evaluate_all(payload)
-    if "--export-itd" in sys.argv:
-        out_path = sys.argv[sys.argv.index("--export-itd") + 1]
-        with open(out_path, "w", encoding="utf-8") as out_fh:
+
+    if args.out_json:
+        with open(args.out_json, "w", encoding="utf-8") as out_fh:
             json.dump(result["itd_json"], out_fh, indent=2)
-        print(f"Exported ITD JSON to {out_path}")
-    else:
+        print(f"Exported structured ITD JSON to {args.out_json}")
+
+    if args.out_report:
+        rec = result["recommended_regime"]
+        chosen = result["new_regime"] if rec == "new" else result["old_regime"]
+        lines = [
+            f"BharatTax Local — Deterministic Computation & Audit Report (AY {chosen['assessment_year']})",
+            f"Recommended Regime: {rec.upper()} (Saves Rs. {result['regime_savings_inr']:,})",
+            f"ITR Form: {result['itr_form']['form']}",
+            f"Gross Total Income: Rs. {chosen['gross_total_income']:,}",
+            f"Total Taxable Income (u/s 288A): Rs. {chosen['total_income_288a']:,}",
+            f"Aggregate Tax + Interest Liability: Rs. {chosen['tax']['aggregate_liability']:,}",
+            f"Total Taxes Paid: Rs. {chosen['tax']['total_taxes_paid']:,}",
+            f"Net Payable: Rs. {chosen['tax']['tax_payable']:,} | Refund: Rs. {chosen['tax']['refund']:,}",
+            "",
+            "Audit Checks:",
+        ]
+        for chk in result["audit"]:
+            lines.append(f"- [{chk['status']}] {chk['title']}: {chk['detail']}")
+        with open(args.out_report, "w", encoding="utf-8") as rfh:
+            rfh.write("\n".join(lines) + "\n")
+        print(f"Exported audit report to {args.out_report}")
+
+    if not args.out_json and not args.out_report:
         print(json.dumps({k: v for k, v in result.items() if k != "itd_json"}, indent=2))
